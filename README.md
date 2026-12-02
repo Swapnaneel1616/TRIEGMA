@@ -30,27 +30,35 @@ Triegma is a browser playground for system design — closer to a design tool th
 
 ### Home
 
-- Brand welcome with hanging service icons  
-- **Why Triegma** — the problem (static whiteboards lose Local vs Cloud and microservice detail)  
-- **Draw · Develop · Deploy** pillars  
-- A full **walkthrough** (home → workspaces → board → versions → Design your way → save)  
-- **Demo workspaces** with per-demo *problem* and *what you practice*
+Brand welcome, hanging service icons, problem statement, Draw · Develop · Deploy, a full walkthrough, and demo boards with per-demo *problem* / *what you practice*.
+
+![Triegma home](docs/screenshots/home.png)
 
 ### Workspaces
 
-- Your boards (localStorage today)  
-- **Demo Boards** — URL shortener, Uber-ish matching, chat, feed, Netflix lite, e-commerce checkout, pastebin, public API, notifications  
-- Each demo ships with three versions: **Local**, **Dockerized**, **Cloud**
+Your boards (localStorage today) plus **Demo Boards** — each with **Local → Dockerized → Cloud** versions already seeded.
+
+![Workspaces and demo boards](docs/screenshots/workspaces.png)
 
 ### Board
+
+Left palette (1000+ services), React Flow canvas, version switcher, Save / Export. Hover ✕ on a node to remove it.
+
+![Board with palette and Local checkout graph](docs/screenshots/board.png)
 
 | Piece | What you do |
 |--------|-------------|
 | **Palette** | Add AWS / Azure / brand / custom services (resizable; drawer on mobile) |
-| **Canvas** | Connect nodes (http, sql, cache…). Hover ✕ or Delete to remove a wrong icon |
+| **Canvas** | Connect nodes (http, sql, cache…). Delete wrong icons with ✕ or keyboard |
 | **Versions** | Switch Local → Dockerized → Cloud; **+ Version** and rename |
 | **Infra nodes** | Redis, EC2, rate limiter, LB, DB → tradeoffs + AWS / GCP / Azure alternatives |
-| **API nodes** | **Design your way** — microservices, classes, folders/files, custom attachments with algorithms (custom LB only — no ALB/NLB inside a service). **Save** the microservice, then **Save** the board |
+| **API nodes** | **Design your way** — microservices inside the API box |
+
+### Design your way (inside an API)
+
+Open a backend API → add microservices by name → classes, DB engine, folders/files, and **custom** attachments with algorithms (rate limiter, retry, custom LB — no ALB/NLB here). **Save** the microservice, then **Save** the board.
+
+![Microservice designer drawer](docs/screenshots/microservice-designer.png)
 
 Data for v1 lives in the browser (`localStorage` key `triegma.workspaces.v2`) until `server/api` is wired.
 
@@ -84,6 +92,7 @@ triegma/
 ├── packages/
 │   └── shared/          # Shared graph + workspace types
 ├── design/              # Static product-flow HTML deck
+├── docs/screenshots/    # README UI captures
 ├── assets/              # Source icon packs (AWS / Azure / brands)
 ├── package.json         # Root scripts → client
 ├── README.md
