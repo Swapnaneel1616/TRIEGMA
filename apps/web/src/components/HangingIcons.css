@@ -1,0 +1,94 @@
+.hanging {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hanging__rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 234, 237, 0.12) 12%,
+    rgba(232, 234, 237, 0.22) 50%,
+    rgba(232, 234, 237, 0.12) 88%,
+    transparent 100%
+  );
+}
+
+.hanging__item {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+}
+
+.hanging__sway {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+}
+
+.hanging__rope {
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(232, 234, 237, 0.35),
+    rgba(232, 234, 237, 0.12)
+  );
+  border-radius: 1px;
+}
+
+.hanging__badge {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(232, 234, 237, 0.14);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(6px);
+}
+
+.hanging__badge img {
+  display: block;
+  object-fit: contain;
+}
+
+/* Simple Icons are black fills — lift them on dark */
+.hanging__badge--mono img {
+  filter: brightness(0) invert(0.86);
+  opacity: 0.9;
+}
+
+.hanging__item--peek .hanging__badge {
+  opacity: 0.72;
+}
+
+@media (max-width: 900px) {
+  .hanging__item:nth-child(n + 8) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hanging {
+    opacity: 0.55;
+  }
+  .hanging__item:nth-child(n + 6) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanging__sway {
+    animation: none !important;
+  }
+}

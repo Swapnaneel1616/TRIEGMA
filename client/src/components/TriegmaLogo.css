@@ -1,0 +1,103 @@
+.triegma-logo {
+  --triegma-ink: #0f1115;
+  --triegma-slate: #3a3f4b;
+  --triegma-mist: #8b909a;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+  color: var(--triegma-ink);
+  user-select: none;
+}
+
+.triegma-logo__mark {
+  width: 120px;
+  height: 120px;
+  display: block;
+  overflow: visible;
+}
+
+.triegma-logo--compact .triegma-logo__mark {
+  width: 40px;
+  height: 40px;
+}
+
+.triegma-logo--compact {
+  flex-direction: row;
+  gap: 0.75rem;
+}
+
+.triegma-logo--mark .triegma-logo__mark {
+  width: 48px;
+  height: 48px;
+}
+
+.triegma-logo__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.triegma-logo--compact .triegma-logo__text {
+  align-items: flex-start;
+  gap: 0;
+}
+
+.triegma-logo__wordmark {
+  margin: 0;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  line-height: 1;
+  text-indent: 0.42em;
+  color: var(--triegma-ink);
+}
+
+.triegma-logo--compact .triegma-logo__wordmark {
+  font-size: 1rem;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+}
+
+.triegma-logo__tagline {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--triegma-slate);
+}
+
+.triegma-logo__dot {
+  color: var(--triegma-mist);
+  transform: translateY(-0.05em);
+}
+
+@media (prefers-color-scheme: dark) {
+  .triegma-logo {
+    --triegma-ink: #e8eaed;
+    --triegma-slate: #a8adb6;
+    --triegma-mist: #6b707a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .triegma-logo * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

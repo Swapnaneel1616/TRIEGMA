@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Triegma — v1 Product Flow (Creative Dark Deck)</title>
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --bg-elev: #12141a;
+      --bg-panel: #16181f;
+      --ink: #e8eaed;
+      --slate: #a8adb6;
+      --mist: #6b707a;
+      --line: rgba(232, 234, 237, 0.12);
+      --line-strong: rgba(232, 234, 237, 0.22);
+      --pasteboard: #1a1c20;
+      --glow: rgba(92, 107, 122, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--pasteboard);
+      color: var(--ink);
+    }
+
+    .fig-bar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+      padding: 0.75rem 1.25rem;
+      background: #12141a;
+      border-bottom: 1px solid var(--line);
+    }
+    .fig-bar strong { letter-spacing: 0.14em; font-size: 0.85rem; }
+    .fig-bar .meta { color: var(--mist); font-size: 0.8rem; }
+    .fig-nav { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-left: auto; }
+    .fig-nav a {
+      color: var(--slate); text-decoration: none; font-size: 0.7rem;
+      padding: 0.35rem 0.55rem; border-radius: 6px; border: 1px solid transparent;
+    }
+    .fig-nav a:hover { background: #1c1f26; border-color: var(--line); color: #fff; }
+
+    .page { padding: 2.5rem 2rem 4rem; }
+    .page-title {
+      color: var(--mist); font-size: 0.72rem; letter-spacing: 0.14em;
+      text-transform: uppercase; margin: 2.5rem 0 1rem 0.25rem;
+    }
+    .page-title:first-of-type { margin-top: 0; }
+
+    .import-note {
+      max-width: 1440px; margin: 0 0 2rem;
+      padding: 1rem 1.2rem; border-radius: 10px;
+      background: #12141a; border: 1px solid var(--line);
+      color: var(--slate); font-size: 0.88rem; line-height: 1.5;
+    }
+    .import-note code {
+      background: #0a0b0d; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.8rem;
+    }
+
+    .frames { display: flex; flex-direction: column; gap: 3rem; }
+    .frame-wrap { position: relative; }
+    .frame-label {
+      position: absolute; left: 0; top: -1.35rem;
+      font-size: 0.75rem; color: #9aa0a8;
+    }
+
+    .artboard {
+      width: 1440px; height: 900px;
+      background: var(--bg); color: var(--ink);
+      overflow: hidden; position: relative;
+      border-radius: 4px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.45);
+    }
+
+    /* mark */
+    .mark svg { display: block; }
+    .wordmark {
+      margin: 0; font-weight: 600; letter-spacing: 0.42em; text-indent: 0.42em;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 44px; padding: 0 1.35rem; border-radius: 10px;
+      border: 1px solid transparent; background: var(--ink); color: #0a0b0d;
+      font-size: 0.95rem; font-weight: 650; letter-spacing: 0.02em;
+    }
+    .btn--ghost {
+      background: transparent; color: var(--ink); border-color: var(--line-strong);
+    }
+    .btn--sm { height: 36px; font-size: 0.85rem; padding: 0 1rem; border-radius: 8px; }
+
+    .input, .textarea {
+      width: 100%; border: 1px solid var(--line-strong); border-radius: 8px;
+      background: #0e1014; color: var(--ink); padding: 0.7rem 0.85rem; font: inherit;
+    }
+    .textarea { min-height: 96px; }
+    .label { display: block; font-size: 0.78rem; color: var(--mist); margin-bottom: 0.35rem; }
+
+    /* hanging ornaments (welcome + accents) */
+    .hang {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+    }
+    .hang__rail {
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(232,234,237,0.2), transparent);
+    }
+    .hang__item {
+      position: absolute; top: 0; translate: -50% 0;
+      display: flex; flex-direction: column; align-items: center;
+      transform-origin: 50% 0;
+      animation: sway 3.4s ease-in-out infinite;
+    }
+    .hang__rope {
+      width: 1px;
+      background: linear-gradient(180deg, rgba(232,234,237,0.35), rgba(232,234,237,0.08));
+    }
+    .hang__badge {
+      display: grid; place-items: center; border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(232,234,237,0.14);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .hang__badge img { display: block; object-fit: contain; }
+    .hang__badge--mono img { filter: brightness(0) invert(0.86); opacity: 0.9; }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .glow {
+      position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+    .glow--a { width: 420px; height: 420px; top: 10%; left: 16%; background: var(--glow); }
+    .glow--b { width: 340px; height: 340px; bottom: 6%; right: 12%; background: rgba(232,234,237,0.04); }
+
+    /* Cover */
+    .cover {
+      display: grid; place-items: center; background: #050607;
+    }
+    .cover-inner { text-align: center; position: relative; z-index: 1; }
+    .cover .sub { margin-top: 1.5rem; color: var(--mist); letter-spacing: 0.1em; font-size: 0.82rem; }
+
+    /* Welcome */
+    .welcome {
+      display: grid; place-items: center;
+      background: var(--bg);
+    }
+    .welcome__center {
+      position: relative; z-index: 1; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 0.85rem;
+    }
+    .welcome h1 {
+      margin: 0.4rem 0 0; font-size: 2.6rem; font-weight: 650; letter-spacing: -0.03em;
+    }
+    .welcome .tag { margin: 0; color: var(--slate); letter-spacing: 0.08em; }
+    .welcome .support { margin: 0; color: var(--mist); }
+    .welcome .foot {
+      position: absolute; bottom: 1.5rem; left: 0; right: 0; text-align: center;
+      color: var(--mist); font-size: 0.8rem; letter-spacing: 0.06em; z-index: 1;
+    }
+
+    /* App chrome */
+    .topbar {
+      height: 56px; display: flex; align-items: center; gap: 0.85rem;
+      padding: 0 1.2rem; position: relative; z-index: 2;
+      background: rgba(18, 20, 26, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-weight: 650; letter-spacing: 0.16em; font-size: 0.82rem;
+    }
+    .brand svg { width: 26px; height: 26px; }
+    .spacer { flex: 1; }
+    .crumb { color: var(--mist); font-size: 0.85rem; }
+    .title { font-weight: 600; color: var(--slate); }
+
+    /* Workspaces */
+    .ws-body { padding: 2rem 2.4rem; height: calc(900px - 56px); position: relative; z-index: 1; }
+    .ws-body header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 1.6rem; }
+    .ws-body h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .ws-body .sub { margin: 0.35rem 0 0; color: var(--mist); }
+    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .w-card {
+      background: linear-gradient(180deg, #171a22, #12141a);
+      border: 1px solid var(--line); border-radius: 14px;
+      padding: 1.15rem 1.2rem; min-height: 148px;
+      display: flex; flex-direction: column; gap: 0.45rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+    }
+    .w-card h3 { margin: 0; font-size: 1.05rem; }
+    .w-card p { margin: 0; color: var(--slate); font-size: 0.9rem; flex: 1; }
+    .w-card .meta { color: var(--mist); font-size: 0.75rem; }
+    .w-card .chip {
+      align-self: flex-start; font-size: 0.65rem; letter-spacing: 0.06em;
+      padding: 0.2rem 0.45rem; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--slate); background: rgba(255,255,255,0.03);
+    }
+
+    .empty-state {
+      height: calc(900px - 56px); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 0.8rem; color: var(--slate); position: relative; z-index: 1;
+    }
+
+    /* Modal */
+    .modal-layer { position: absolute; inset: 0; background: rgba(0,0,0,0.55); z-index: 5; }
+    .modal {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 480px; background: #14161c; border: 1px solid var(--line-strong);
+      border-radius: 16px; padding: 1.45rem 1.45rem 1.2rem;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5); z-index: 6;
+    }
+    .modal h2 { margin: 0 0 1.1rem; font-size: 1.2rem; }
+    .modal .field { margin-bottom: 1rem; }
+    .modal .actions { display: flex; justify-content: flex-end; gap: 0.55rem; margin-top: 1.1rem; }
+
+    /* Board */
+    .board { display: grid; grid-template-rows: 56px 1fr; height: 900px; }
+    .board-main { display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
+    .board-main.with-drawer { grid-template-columns: 280px 1fr 360px; }
+
+    .palette {
+      background: var(--bg-panel); border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; z-index: 1;
+    }
+    .palette .search { padding: 0.85rem; border-bottom: 1px solid var(--line); }
+    .palette .search input {
+      width: 100%; height: 36px; border-radius: 8px; border: 1px solid var(--line);
+      padding: 0 0.75rem; background: #0e1014; color: var(--ink);
+    }
+    .p-sec {
+      padding: 0.65rem 0.85rem 0.25rem; font-size: 0.66rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--mist); font-weight: 650;
+    }
+    .p-item {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.45rem 0.85rem; font-size: 0.86rem; color: var(--slate);
+    }
+    .p-item .ico {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: #0e1014; border: 1px solid var(--line);
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .p-item .ico img { width: 16px; height: 16px; object-fit: contain; }
+    .p-item.mono .ico { background: #0a0b0d; }
+    .p-item.mono .ico img { filter: brightness(0) invert(0.86); }
+
+    .canvas {
+      position: relative; overflow: hidden; z-index: 0;
+      background:
+        radial-gradient(circle, rgba(232,234,237,0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+        #0d0f13;
+    }
+    .canvas-hint {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      color: var(--mist); font-size: 1rem; letter-spacing: 0.02em;
+    }
+
+    .node {
+      position: absolute; width: 128px;
+      background: linear-gradient(180deg, #1a1d26, #14171e);
+      border: 1px solid var(--line-strong); border-radius: 12px;
+      padding: 0.65rem 0.7rem 0.55rem; text-align: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+    }
+    .node.selected {
+      border-color: rgba(232,234,237,0.55);
+      box-shadow: 0 0 0 3px rgba(232,234,237,0.1), 0 12px 28px rgba(0,0,0,0.4);
+    }
+    .node.mono { border-style: dashed; }
+    .node .n-ico {
+      width: 36px; height: 36px; margin: 0 auto 0.4rem; border-radius: 8px;
+      background: #0e1014; border: 1px solid var(--line);
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .node .n-ico img { width: 20px; height: 20px; object-fit: contain; }
+    .node.mono .n-ico img { filter: brightness(0) invert(0.9); }
+    .node .n-label { font-size: 0.76rem; font-weight: 600; color: var(--ink); }
+    .node .badge {
+      margin-top: 0.35rem; display: inline-block; font-size: 0.6rem;
+      padding: 0.15rem 0.4rem; border-radius: 999px;
+      background: rgba(255,255,255,0.04); color: var(--slate); border: 1px solid var(--line);
+    }
+    .edge {
+      position: absolute; height: 2px; background: rgba(168,173,182,0.45);
+      box-shadow: 0 0 8px rgba(168,173,182,0.15);
+    }
+    .edge-label {
+      position: absolute; font-size: 0.62rem; color: var(--mist);
+      background: #0d0f13; padding: 0 4px;
+    }
+
+    .drawer {
+      background: var(--bg-panel); border-left: 1px solid var(--line);
+      padding: 1.1rem 1.15rem; display: flex; flex-direction: column; gap: 0.9rem; z-index: 1;
+    }
+    .drawer h2 { margin: 0; font-size: 1.05rem; }
+    .drawer .hint { margin: 0; font-size: 0.8rem; color: var(--mist); line-height: 1.4; }
+    .drawer-sec-title {
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--mist); font-weight: 650; margin: 0.2rem 0;
+    }
+    .radio { display: flex; flex-direction: column; gap: 0.4rem; }
+    .radio label {
+      display: flex; align-items: center; gap: 0.55rem;
+      padding: 0.55rem 0.65rem; border: 1px solid var(--line); border-radius: 8px;
+      font-size: 0.86rem; color: var(--slate); background: #0e1014;
+    }
+    .radio label.on {
+      border-color: rgba(232,234,237,0.4); color: var(--ink);
+      background: rgba(232,234,237,0.06);
+    }
+    .radio input { accent-color: #e8eaed; }
+
+    .toast {
+      position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%);
+      background: var(--ink); color: #0a0b0d; padding: 0.65rem 1.15rem;
+      border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+
+    .flow {
+      padding: 3rem; background: #07080a;
+    }
+    .flow h1 { margin: 0 0 1.75rem; font-size: 1.45rem; }
+    .flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-bottom: 1.1rem; }
+    .flow-box {
+      background: #151821; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0.8rem 1rem; font-size: 0.88rem; min-width: 130px; text-align: center;
+    }
+    .flow-box.primary { border-color: rgba(232,234,237,0.35); }
+    .flow-arrow { color: var(--mist); }
+    .flow note { display: block; margin-top: 1.75rem; color: var(--mist); font-size: 0.85rem; }
+
+    .kit {
+      padding: 2rem 2.4rem; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem; align-content: start; background: var(--bg);
+    }
+    .kit h1 { grid-column: 1 / -1; margin: 0 0 0.25rem; font-size: 1.45rem; }
+    .kit-card {
+      background: #14171e; border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem;
+    }
+    .kit-card h3 {
+      margin: 0 0 0.85rem; font-size: 0.72rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--mist);
+    }
+    .kit-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    .out-scope { padding: 3rem; }
+    .out-scope ul { font-size: 1.05rem; line-height: 1.9; color: var(--slate); }
+    .out-scope li.x { text-decoration: line-through; color: var(--mist); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hang__item { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fig-bar">
+    <strong>TRIEGMΛ</strong>
+    <span class="meta">v1 creative dark deck · static artboards · no auth</span>
+    <nav class="fig-nav">
+      <a href="#cover">Cover</a>
+      <a href="#flow">Flow</a>
+      <a href="#welcome">Welcome</a>
+      <a href="#workspaces">Workspaces</a>
+      <a href="#modal">New workspace</a>
+      <a href="#board-empty">Board empty</a>
+      <a href="#board">Board</a>
+      <a href="#drawer-lb">Drawer LB</a>
+      <a href="#drawer-custom">Custom LB</a>
+      <a href="#drawer-db">Database</a>
+      <a href="#toast">Toast</a>
+      <a href="#kit">UI kit</a>
+      <a href="#oos">Out of scope</a>
+    </nav>
+  </div>
+
+  <div class="page">
+    <div class="import-note">
+      Dark creative deck aligned with the live welcome page (hanging icons, mono Custom section, charcoal UI).
+      Open via Vite: <code>http://localhost:5173/design/Triegma-v1-Product-Flow.html</code>.
+      Screenshot into Figma or use html.to.design. Icons load from <code>/welcome-icons/</code>.
+    </div>
+
+    <!-- COVER -->
+    <p class="page-title" id="cover">Page · Cover</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Cover / Dark — 1440×900</div>
+        <section class="artboard cover">
+          <div class="glow glow--a"></div>
+          <div class="cover-inner">
+            <svg width="96" height="96" viewBox="0 0 120 120" fill="none" style="margin:0 auto 1.2rem;">
+              <path d="M 68 28 Q 92 48 84 78" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 78 90 Q 60 102 42 90" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 36 78 Q 28 48 52 28" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="60" cy="22" r="7.5" fill="#E8EAED"/>
+              <circle cx="90" cy="88" r="7.5" fill="#E8EAED"/>
+              <circle cx="30" cy="88" r="7.5" fill="#E8EAED"/>
+            </svg>
+            <p class="wordmark" style="font-size:2rem;">TRIEGMΛ</p>
+            <p style="margin:0.75rem 0 0;color:var(--slate);letter-spacing:0.08em;">Draw · Develop · Deploy</p>
+            <p class="sub">V1 · CREATIVE DARK FLOW · NO AUTH</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- FLOW -->
+    <p class="page-title" id="flow">Page · Flow map</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Flow map / v1 — 1440×900</div>
+        <section class="artboard flow">
+          <div class="hang">
+            <div class="hang__item" style="left:8%;animation-delay:0s;"><span class="hang__rope" style="height:70px"></span><span class="hang__badge hang__badge--mono" style="width:34px;height:34px;"><img src="../welcome-icons/redis.svg" width="18" height="18" alt=""/></span></div>
+            <div class="hang__item" style="left:92%;animation-delay:.4s;"><span class="hang__rope" style="height:90px"></span><span class="hang__badge" style="width:34px;height:34px;"><img src="../welcome-icons/azure.svg" width="18" height="18" alt=""/></span></div>
+          </div>
+          <h1>Primary flow (no login)</h1>
+          <div class="flow-row">
+            <div class="flow-box primary">Welcome</div><span class="flow-arrow">→</span>
+            <div class="flow-box">Enter Triegma</div><span class="flow-arrow">→</span>
+            <div class="flow-box primary">Workspaces</div><span class="flow-arrow">→</span>
+            <div class="flow-box">New workspace</div><span class="flow-arrow">→</span>
+            <div class="flow-box primary">Board</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-box">Drag nodes</div><span class="flow-arrow">→</span>
+            <div class="flow-box">Connect edges</div><span class="flow-arrow">→</span>
+            <div class="flow-box">Config drawer</div><span class="flow-arrow">→</span>
+            <div class="flow-box">Save / Export</div>
+          </div>
+          <note>Custom section = mono icons (LB, DB, rate limiter, circuit breaker). Agents later.</note>
+        </section>
+      </div>
+    </div>
+
+    <!-- WELCOME -->
+    <p class="page-title" id="welcome">Page · 01 Welcome</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Welcome / Dark hanging — 1440×900</div>
+        <section class="artboard welcome">
+          <div class="glow glow--a"></div>
+          <div class="glow glow--b"></div>
+          <div class="hang">
+            <div class="hang__rail"></div>
+            <div class="hang__item" style="left:7%;animation-delay:0.1s;"><span class="hang__rope" style="height:88px"></span><span class="hang__badge hang__badge--mono" style="width:40px;height:40px;"><img src="../welcome-icons/redis.svg" width="22" height="22" alt=""/></span></div>
+            <div class="hang__item" style="left:16%;animation-delay:0.3s;"><span class="hang__rope" style="height:140px"></span><span class="hang__badge" style="width:44px;height:44px;"><img src="../welcome-icons/aws.svg" width="26" height="26" alt=""/></span></div>
+            <div class="hang__item" style="left:26%;animation-delay:0.5s;"><span class="hang__rope" style="height:64px"></span><span class="hang__badge hang__badge--mono" style="width:34px;height:34px;"><img src="../welcome-icons/kafka.svg" width="18" height="18" alt=""/></span></div>
+            <div class="hang__item" style="left:74%;animation-delay:0.2s;"><span class="hang__rope" style="height:120px"></span><span class="hang__badge" style="width:42px;height:42px;"><img src="../welcome-icons/azure.svg" width="24" height="24" alt=""/></span></div>
+            <div class="hang__item" style="left:84%;animation-delay:0.45s;"><span class="hang__rope" style="height:72px"></span><span class="hang__badge hang__badge--mono" style="width:38px;height:38px;"><img src="../welcome-icons/docker.svg" width="22" height="22" alt=""/></span></div>
+            <div class="hang__item" style="left:92%;animation-delay:0.15s;"><span class="hang__rope" style="height:156px"></span><span class="hang__badge hang__badge--mono" style="width:40px;height:40px;"><img src="../welcome-icons/kubernetes.svg" width="22" height="22" alt=""/></span></div>
+            <div class="hang__item" style="left:11%;animation-delay:0.7s;"><span class="hang__rope" style="height:210px"></span><span class="hang__badge hang__badge--mono" style="width:32px;height:32px;"><img src="../welcome-icons/postgresql.svg" width="18" height="18" alt=""/></span></div>
+            <div class="hang__item" style="left:88%;animation-delay:0.9s;"><span class="hang__rope" style="height:48px"></span><span class="hang__badge hang__badge--mono" style="width:30px;height:30px;"><img src="../welcome-icons/gcp.svg" width="16" height="16" alt=""/></span></div>
+            <div class="hang__item" style="left:79%;animation-delay:0.6s;"><span class="hang__rope" style="height:200px"></span><span class="hang__badge hang__badge--mono" style="width:34px;height:34px;"><img src="../welcome-icons/springboot.svg" width="18" height="18" alt=""/></span></div>
+            <div class="hang__item" style="left:21%;animation-delay:1s;"><span class="hang__rope" style="height:48px"></span><span class="hang__badge" style="width:36px;height:36px;"><img src="../welcome-icons/cloudfront.svg" width="20" height="20" alt=""/></span></div>
+          </div>
+          <div class="welcome__center">
+            <svg width="108" height="108" viewBox="0 0 120 120" fill="none">
+              <path d="M 68 28 Q 92 48 84 78" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 78 90 Q 60 102 42 90" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/>
+              <path d="M 36 78 Q 28 48 52 28" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="60" cy="22" r="7.5" fill="#E8EAED"/>
+              <circle cx="90" cy="88" r="7.5" fill="#E8EAED"/>
+              <circle cx="30" cy="88" r="7.5" fill="#E8EAED"/>
+            </svg>
+            <h1>Welcome to Triegma</h1>
+            <p class="tag">Draw · Develop · Deploy</p>
+            <p class="support">System design playground for backend architects</p>
+            <div class="btn" style="margin-top:0.65rem;min-width:200px;height:48px;">Enter Triegma</div>
+          </div>
+          <p class="foot">v1 · No account required</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- WORKSPACES -->
+    <p class="page-title" id="workspaces">Page · 02 Workspaces</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Workspaces / List — dark — 1440×900</div>
+        <section class="artboard">
+          <div class="glow glow--a" style="opacity:0.55;top:-40px;"></div>
+          <div class="hang">
+            <div class="hang__item" style="left:70%;animation-delay:.2s;opacity:.55;"><span class="hang__rope" style="height:56px"></span><span class="hang__badge hang__badge--mono" style="width:28px;height:28px;"><img src="../welcome-icons/kafka.svg" width="14" height="14" alt=""/></span></div>
+            <div class="hang__item" style="left:78%;animation-delay:.5s;opacity:.55;"><span class="hang__rope" style="height:72px"></span><span class="hang__badge" style="width:28px;height:28px;"><img src="../welcome-icons/aws.svg" width="16" height="16" alt=""/></span></div>
+          </div>
+          <div class="topbar">
+            <div class="brand">
+              <svg viewBox="0 0 120 120" fill="none"><path d="M 68 28 Q 92 48 84 78" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/><path d="M 78 90 Q 60 102 42 90" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/><path d="M 36 78 Q 28 48 52 28" stroke="#E8EAED" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="22" r="7.5" fill="#E8EAED"/><circle cx="90" cy="88" r="7.5" fill="#E8EAED"/><circle cx="30" cy="88" r="7.5" fill="#E8EAED"/></svg>
+              TRIEGMΛ
+            </div>
+            <div class="spacer"></div>
+            <div class="btn btn--sm">New workspace</div>
+          </div>
+          <div class="ws-body">
+            <header>
+              <div>
+                <h1>Workspaces</h1>
+                <p class="sub">Your system design boards</p>
+              </div>
+            </header>
+            <div class="card-grid">
+              <div class="w-card"><span class="chip">BOARD</span><h3>UberClone</h3><p>Ride matching, realtime location, payments</p><span class="meta">Updated 2d ago</span></div>
+              <div class="w-card"><span class="chip">BOARD</span><h3>URL Shortener</h3><p>Simple redirect service with analytics</p><span class="meta">Updated 5d ago</span></div>
+              <div class="w-card"><span class="chip">BOARD</span><h3>WhatsApp-ish</h3><p>Messaging, presence, media fan-out</p><span class="meta">Updated 1w ago</span></div>
+              <div class="w-card"><span class="chip">MINIMAL</span><h3>Calculator</h3><p>Minimal API — complexity kept low</p><span class="meta">Updated 3w ago</span></div>
+              <div class="w-card"><span class="chip">BOARD</span><h3>Netflix Lite</h3><p>Catalog, CDN, recommendations sketch</p><span class="meta">Updated 1mo ago</span></div>
+              <div class="w-card"><span class="chip">CP LEAN</span><h3>Payments Ledger</h3><p>Strong consistency bias for money paths</p><span class="meta">Updated 1mo ago</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="frame-wrap">
+        <div class="frame-label">Workspaces / Empty — 1440×900</div>
+        <section class="artboard">
+          <div class="topbar">
+            <div class="brand">TRIEGMΛ</div>
+            <div class="spacer"></div>
+            <div class="btn btn--sm">New workspace</div>
+          </div>
+          <div class="empty-state">
+            <svg width="64" height="64" viewBox="0 0 120 120" fill="none"><path d="M 68 28 Q 92 48 84 78" stroke="#6B707A" stroke-width="7" stroke-linecap="round"/><path d="M 78 90 Q 60 102 42 90" stroke="#6B707A" stroke-width="7" stroke-linecap="round"/><path d="M 36 78 Q 28 48 52 28" stroke="#6B707A" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="22" r="7.5" fill="#6B707A"/><circle cx="90" cy="88" r="7.5" fill="#6B707A"/><circle cx="30" cy="88" r="7.5" fill="#6B707A"/></svg>
+            <strong style="font-size:1.15rem;color:var(--ink);">No workspaces yet</strong>
+            <span>Create a board to start drawing your system</span>
+            <div class="btn" style="margin-top:0.5rem;">New workspace</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- MODAL -->
+    <p class="page-title" id="modal">Page · 03 New workspace</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Modal / New workspace — 1440×900</div>
+        <section class="artboard">
+          <div class="topbar"><div class="brand">TRIEGMΛ</div><div class="spacer"></div><div class="btn btn--sm">New workspace</div></div>
+          <div class="ws-body" style="opacity:0.35;">
+            <h1>Workspaces</h1>
+            <div class="card-grid" style="margin-top:1.5rem;">
+              <div class="w-card"><h3>UberClone</h3><p>…</p></div>
+              <div class="w-card"><h3>URL Shortener</h3><p>…</p></div>
+              <div class="w-card"><h3>WhatsApp-ish</h3><p>…</p></div>
+            </div>
+          </div>
+          <div class="modal-layer"></div>
+          <div class="modal">
+            <h2>New workspace</h2>
+            <div class="field"><span class="label">Name</span><div class="input">UberClone</div></div>
+            <div class="field"><span class="label">Description</span><div class="textarea">Clone of Uber — rides, matching, payments</div></div>
+            <div class="actions">
+              <div class="btn btn--ghost btn--sm">Cancel</div>
+              <div class="btn btn--sm">Create board</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BOARD -->
+    <p class="page-title" id="board-empty">Page · 04 Board</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Board / Empty — 1440×900</div>
+        <section class="artboard board">
+          <div class="topbar">
+            <span class="crumb">← Workspaces</span>
+            <span class="title">UberClone</span>
+            <div class="spacer"></div>
+            <div class="btn btn--ghost btn--sm">Export</div>
+            <div class="btn btn--sm">Save</div>
+          </div>
+          <div class="board-main">
+            <aside class="palette">
+              <div class="search"><input placeholder="Search services…" readonly /></div>
+              <div class="p-sec">AWS</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/aws.svg" alt=""/></span> Route 53</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/cloudfront.svg" alt=""/></span> CloudFront</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/elasticache.svg" alt=""/></span> ElastiCache</div>
+              <div class="p-sec">Brands</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/springboot.svg" alt="" style="filter:brightness(0) invert(.86)"/></span> Spring Boot</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/postgresql.svg" alt="" style="filter:brightness(0) invert(.86)"/></span> Postgres</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/redis.svg" alt="" style="filter:brightness(0) invert(.86)"/></span> Redis</div>
+              <div class="p-sec">Custom</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/nginx.svg" alt=""/></span> Custom LB</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/postgresql.svg" alt=""/></span> Custom DB</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/redis.svg" alt=""/></span> Rate limiter</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/docker.svg" alt=""/></span> Circuit breaker</div>
+            </aside>
+            <div class="canvas"><div class="canvas-hint">Drag a service from the palette</div></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="frame-wrap" id="board">
+        <div class="frame-label">Board / Populated — 1440×900</div>
+        <section class="artboard board">
+          <div class="topbar">
+            <span class="crumb">← Workspaces</span>
+            <span class="title">UberClone</span>
+            <div class="spacer"></div>
+            <div class="btn btn--ghost btn--sm">Export</div>
+            <div class="btn btn--sm">Save</div>
+          </div>
+          <div class="board-main">
+            <aside class="palette">
+              <div class="search"><input placeholder="Search services…" readonly /></div>
+              <div class="p-sec">AWS</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/cloudfront.svg" alt=""/></span> CloudFront</div>
+              <div class="p-sec">Custom</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/nginx.svg" alt=""/></span> Custom LB</div>
+            </aside>
+            <div class="canvas">
+              <div class="node" style="left:70px;top:170px;"><div class="n-ico" style="font-size:0.65rem;color:var(--slate);font-weight:700;">CL</div><div class="n-label">Client</div></div>
+              <div class="node" style="left:250px;top:170px;"><div class="n-ico"><img src="../welcome-icons/aws.svg" alt=""/></div><div class="n-label">Route 53</div></div>
+              <div class="node" style="left:430px;top:170px;"><div class="n-ico"><img src="../welcome-icons/cloudfront.svg" alt=""/></div><div class="n-label">CloudFront</div></div>
+              <div class="node" style="left:610px;top:170px;"><div class="n-ico"><img src="../welcome-icons/aws.svg" alt=""/></div><div class="n-label">ALB</div><span class="badge">L7</span></div>
+              <div class="node" style="left:610px;top:350px;"><div class="n-ico"><img src="../welcome-icons/springboot.svg" alt="" style="filter:brightness(0) invert(.9)"/></div><div class="n-label">Spring Boot</div></div>
+              <div class="node" style="left:820px;top:290px;"><div class="n-ico"><img src="../welcome-icons/postgresql.svg" alt="" style="filter:brightness(0) invert(.9)"/></div><div class="n-label">Postgres</div><span class="badge">Primary</span></div>
+              <div class="node" style="left:820px;top:420px;"><div class="n-ico"><img src="../welcome-icons/redis.svg" alt="" style="filter:brightness(0) invert(.9)"/></div><div class="n-label">Redis</div></div>
+              <div class="edge" style="left:198px;top:206px;width:52px;"></div>
+              <div class="edge-label" style="left:208px;top:188px;">dns</div>
+              <div class="edge" style="left:378px;top:206px;width:52px;"></div>
+              <div class="edge-label" style="left:388px;top:188px;">cdn</div>
+              <div class="edge" style="left:558px;top:206px;width:52px;"></div>
+              <div class="edge-label" style="left:568px;top:188px;">http</div>
+              <div class="edge" style="left:672px;top:258px;width:2px;height:92px;background:rgba(168,173,182,0.45);"></div>
+              <div class="edge" style="left:738px;top:380px;width:82px;"></div>
+              <div class="edge-label" style="left:758px;top:362px;">sql</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- DRAWERS -->
+    <p class="page-title" id="drawer-lb">Page · 06 Config drawers</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Drawer / Load balancer — ALB — 1440×900</div>
+        <section class="artboard board">
+          <div class="topbar"><span class="title">UberClone</span><div class="spacer"></div><div class="btn btn--sm">Save</div></div>
+          <div class="board-main with-drawer">
+            <aside class="palette">
+              <div class="p-sec">AWS</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/aws.svg" alt=""/></span> ALB</div>
+              <div class="p-sec">Custom</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/nginx.svg" alt=""/></span> Custom LB</div>
+            </aside>
+            <div class="canvas">
+              <div class="node selected" style="left:400px;top:250px;"><div class="n-ico"><img src="../welcome-icons/aws.svg" alt=""/></div><div class="n-label">ALB</div><span class="badge">L7</span></div>
+              <div class="node" style="left:400px;top:410px;"><div class="n-ico"><img src="../welcome-icons/springboot.svg" alt="" style="filter:brightness(0) invert(.9)"/></div><div class="n-label">Spring Boot</div></div>
+            </div>
+            <aside class="drawer">
+              <h2>Load balancer</h2>
+              <p class="hint">Managed AWS LB or self-built Custom LB with algorithm.</p>
+              <div class="drawer-sec-title">Provider</div>
+              <div class="radio">
+                <label class="on"><input type="radio" checked readonly /> AWS ALB</label>
+                <label><input type="radio" readonly /> AWS NLB</label>
+                <label><input type="radio" readonly /> Custom LB</label>
+              </div>
+              <div class="drawer-sec-title">Layer</div>
+              <div class="radio">
+                <label class="on"><input type="radio" checked readonly /> L7 — HTTP / HTTPS</label>
+                <label><input type="radio" readonly /> L4 — TCP / UDP</label>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      <div class="frame-wrap" id="drawer-custom">
+        <div class="frame-label">Drawer / Custom LB — 1440×900</div>
+        <section class="artboard board">
+          <div class="topbar"><span class="title">UberClone</span><div class="spacer"></div><div class="btn btn--sm">Save</div></div>
+          <div class="board-main with-drawer">
+            <aside class="palette">
+              <div class="p-sec">Custom</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/nginx.svg" alt=""/></span> Custom LB</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/redis.svg" alt=""/></span> Rate limiter</div>
+              <div class="p-item mono"><span class="ico"><img src="../welcome-icons/docker.svg" alt=""/></span> Circuit breaker</div>
+            </aside>
+            <div class="canvas">
+              <div class="node mono selected" style="left:380px;top:280px;"><div class="n-ico"><img src="../welcome-icons/nginx.svg" alt=""/></div><div class="n-label">Custom LB</div><span class="badge">least_conn</span></div>
+            </div>
+            <aside class="drawer">
+              <h2>Custom load balancer</h2>
+              <p class="hint">Self-implemented LB — algorithm + runtime.</p>
+              <div class="drawer-sec-title">Algorithm</div>
+              <div class="radio">
+                <label><input type="radio" readonly /> Round robin</label>
+                <label class="on"><input type="radio" checked readonly /> Least connections</label>
+                <label><input type="radio" readonly /> IP hash</label>
+                <label><input type="radio" readonly /> Weighted</label>
+              </div>
+              <div class="drawer-sec-title">Implementation</div>
+              <div class="radio">
+                <label class="on"><input type="radio" checked readonly /> Spring Boot</label>
+                <label><input type="radio" readonly /> Go</label>
+                <label><input type="radio" readonly /> Nginx / HAProxy</label>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      <div class="frame-wrap" id="drawer-db">
+        <div class="frame-label">Drawer / Database — 1440×900</div>
+        <section class="artboard board">
+          <div class="topbar"><span class="title">UberClone</span><div class="spacer"></div><div class="btn btn--sm">Save</div></div>
+          <div class="board-main with-drawer">
+            <aside class="palette">
+              <div class="p-sec">Brands</div>
+              <div class="p-item"><span class="ico"><img src="../welcome-icons/postgresql.svg" alt="" style="filter:brightness(0) invert(.86)"/></span> Postgres</div>
+            </aside>
+            <div class="canvas">
+              <div class="node selected" style="left:360px;top:300px;"><div class="n-ico"><img src="../welcome-icons/postgresql.svg" alt="" style="filter:brightness(0) invert(.9)"/></div><div class="n-label">Postgres</div><span class="badge">Hash · Leaderless</span></div>
+            </div>
+            <aside class="drawer">
+              <h2>Database</h2>
+              <p class="hint">Engine, partitioning, and replication shape CAP lean.</p>
+              <div class="drawer-sec-title">Engine</div>
+              <div class="radio">
+                <label class="on"><input type="radio" checked readonly /> Postgres</label>
+                <label><input type="radio" readonly /> Neon</label>
+                <label><input type="radio" readonly /> Supabase</label>
+                <label><input type="radio" readonly /> Custom DB</label>
+              </div>
+              <div class="drawer-sec-title">Partitioning</div>
+              <div class="radio">
+                <label><input type="radio" readonly /> None</label>
+                <label class="on"><input type="radio" checked readonly /> Hash</label>
+                <label><input type="radio" readonly /> Range</label>
+              </div>
+              <div class="drawer-sec-title">Replication</div>
+              <div class="radio">
+                <label><input type="radio" readonly /> Primary–replica</label>
+                <label class="on"><input type="radio" checked readonly /> Leaderless</label>
+                <label><input type="radio" readonly /> Quorum (N/W/R)</label>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <p class="page-title" id="toast">Page · Feedback</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Toast / Saved — 1440×900</div>
+        <section class="artboard board">
+          <div class="topbar"><span class="title">UberClone</span><div class="spacer"></div><div class="btn btn--sm">Save</div></div>
+          <div class="board-main">
+            <aside class="palette"><div class="p-sec">AWS</div><div class="p-item"><span class="ico"><img src="../welcome-icons/aws.svg" alt=""/></span> ALB</div></aside>
+            <div class="canvas">
+              <div class="node" style="left:360px;top:280px;"><div class="n-ico"><img src="../welcome-icons/aws.svg" alt=""/></div><div class="n-label">ALB</div></div>
+              <div class="toast">Saved</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- KIT -->
+    <p class="page-title" id="kit">Page · Components</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Components / UI kit — dark — 1440×900</div>
+        <section class="artboard kit">
+          <h1>UI kit</h1>
+          <div class="kit-card">
+            <h3>Buttons</h3>
+            <div class="kit-row">
+              <div class="btn btn--sm">Primary</div>
+              <div class="btn btn--ghost btn--sm">Secondary</div>
+            </div>
+          </div>
+          <div class="kit-card">
+            <h3>Inputs</h3>
+            <div class="input" style="margin-bottom:0.5rem;">Text field</div>
+            <div class="textarea">Textarea</div>
+          </div>
+          <div class="kit-card">
+            <h3>Palette</h3>
+            <div class="p-item"><span class="ico"><img src="../welcome-icons/aws.svg" alt=""/></span> ALB</div>
+            <div class="p-item mono"><span class="ico"><img src="../welcome-icons/nginx.svg" alt=""/></span> Custom LB</div>
+          </div>
+          <div class="kit-card">
+            <h3>Nodes</h3>
+            <div class="kit-row">
+              <div class="node" style="position:relative;left:0;top:0;"><div class="n-ico"><img src="../welcome-icons/cloudfront.svg" alt=""/></div><div class="n-label">CloudFront</div></div>
+              <div class="node mono" style="position:relative;left:0;top:0;"><div class="n-ico"><img src="../welcome-icons/docker.svg" alt=""/></div><div class="n-label">Circuit breaker</div><span class="badge">Custom</span></div>
+            </div>
+          </div>
+          <div class="kit-card">
+            <h3>Workspace card</h3>
+            <div class="w-card"><span class="chip">BOARD</span><h3>UberClone</h3><p>Ride matching sketch</p><span class="meta">Updated 2d ago</span></div>
+          </div>
+          <div class="kit-card">
+            <h3>Hanging badge</h3>
+            <div class="kit-row">
+              <span class="hang__badge hang__badge--mono" style="width:44px;height:44px;position:relative;"><img src="../welcome-icons/redis.svg" width="22" height="22" alt=""/></span>
+              <span class="hang__badge" style="width:44px;height:44px;position:relative;"><img src="../welcome-icons/azure.svg" width="22" height="22" alt=""/></span>
+              <div class="toast" style="position:relative;left:0;bottom:0;transform:none;">Saved</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- OOS -->
+    <p class="page-title" id="oos">Page · Out of scope</p>
+    <div class="frames">
+      <div class="frame-wrap">
+        <div class="frame-label">Notes / Out of scope v1 — 1440×900</div>
+        <section class="artboard out-scope">
+          <h1 style="margin-top:0;">Not in v1</h1>
+          <ul>
+            <li class="x">Login / Register / OAuth</li>
+            <li class="x">Multi-agent chat</li>
+            <li class="x">CAP / cost interview wizard</li>
+            <li class="x">Codebase upload</li>
+            <li>Agents attach later to the same board graph</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

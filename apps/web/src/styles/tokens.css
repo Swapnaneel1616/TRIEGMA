@@ -1,0 +1,47 @@
+:root {
+  --bg: #0a0b0d;
+  --bg-elev: #12141a;
+  --bg-panel: #16181f;
+  --ink: #e8eaed;
+  --slate: #a8adb6;
+  --mist: #6b707a;
+  --line: rgba(232, 234, 237, 0.12);
+  --line-strong: rgba(232, 234, 237, 0.22);
+  --glow: rgba(92, 107, 122, 0.16);
+  --radius: 10px;
+  --font: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Syne', 'Figtree', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}

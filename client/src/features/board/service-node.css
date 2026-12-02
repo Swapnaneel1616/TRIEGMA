@@ -1,0 +1,102 @@
+.service-node {
+  position: relative;
+  width: 128px;
+  background: linear-gradient(180deg, #1a1d26, #14171e);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 0.65rem 0.7rem 0.55rem;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.service-node__delete {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #1a1d26;
+  color: var(--slate);
+  font-size: 0.7rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  z-index: 2;
+}
+
+.service-node:hover .service-node__delete,
+.service-node--selected .service-node__delete {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.service-node__delete:hover {
+  color: #ffb4b4;
+  border-color: rgba(255, 180, 180, 0.45);
+}
+
+.service-node--selected {
+  border-color: rgba(232, 234, 237, 0.55);
+  box-shadow: 0 0 0 3px rgba(232, 234, 237, 0.1), 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.service-node--mono {
+  border-style: dashed;
+}
+
+.service-node__ico {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 0.4rem;
+  border-radius: 8px;
+  background: #0e1014;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--slate);
+}
+
+.service-node__ico img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.service-node--mono .service-node__ico img {
+  filter: brightness(0) invert(0.9);
+}
+
+.service-node__label {
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.service-node__badge {
+  margin-top: 0.35rem;
+  display: inline-block;
+  font-size: 0.6rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--slate);
+  border: 1px solid var(--line);
+}
+
+.service-node__badge--soft {
+  margin-left: 0.25rem;
+  opacity: 0.85;
+}
+
+.service-node__handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: #a8adb6 !important;
+  border: none !important;
+}

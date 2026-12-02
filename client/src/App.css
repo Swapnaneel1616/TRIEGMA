@@ -1,0 +1,138 @@
+.welcome {
+  --ink: #e8eaed;
+  --slate: #a8adb6;
+  --mist: #6b707a;
+  --bg: #0a0b0d;
+  --btn: #e8eaed;
+  --btn-text: #0a0b0d;
+
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.welcome__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.welcome__glow--a {
+  width: 420px;
+  height: 420px;
+  top: 12%;
+  left: 18%;
+  background: rgba(92, 107, 122, 0.16);
+  animation: welcome-drift 14s ease-in-out infinite alternate;
+}
+
+.welcome__glow--b {
+  width: 360px;
+  height: 360px;
+  bottom: 8%;
+  right: 14%;
+  background: rgba(232, 234, 237, 0.04);
+  animation: welcome-drift 18s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes welcome-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(24px, -18px);
+  }
+}
+
+.welcome__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  padding: 2rem 1.5rem 4rem;
+  max-width: 36rem;
+}
+
+.welcome__mark {
+  color: var(--ink);
+  margin-bottom: 0.35rem;
+}
+
+.welcome__mark .triegma-logo__mark {
+  width: 108px;
+  height: 108px;
+}
+
+.welcome__title {
+  margin: 0.35rem 0 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.welcome__tagline {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+}
+
+.welcome__support {
+  margin: 0.15rem 0 0.5rem;
+  font-size: 0.98rem;
+  color: var(--mist);
+  line-height: 1.45;
+}
+
+.welcome__cta {
+  margin-top: 0.65rem;
+  min-width: 200px;
+  height: 48px;
+  padding: 0 1.6rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--btn);
+  color: var(--btn-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.welcome__cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.welcome__foot {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--mist);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome__glow--a,
+  .welcome__glow--b {
+    animation: none;
+  }
+}
