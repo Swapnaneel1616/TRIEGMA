@@ -73,6 +73,21 @@
   box-shadow: var(--shadow-sm);
 }
 
+.board-bot-hang__greet-pill--wide {
+  white-space: normal;
+  max-width: min(240px, 52vw);
+  line-height: 1.35;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 14px;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+}
+
+.board-bot-hang__greet--pinned {
+  z-index: 3;
+}
+
 .board-bot-hang__btn {
   display: grid;
   place-items: center;

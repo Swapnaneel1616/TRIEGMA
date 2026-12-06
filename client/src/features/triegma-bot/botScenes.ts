@@ -2,6 +2,8 @@ export type BotScene = {
   greets: string[]
   intro: string
   starters: string[]
+  /** Home: click shows this — never opens chat */
+  homeIntro?: string
 }
 
 /** Route-aware copy for hang bubbles + chat */
@@ -24,11 +26,26 @@ export function botSceneForPath(pathname: string): BotScene {
     }
   }
 
-  // Home / welcome
+  // Home / welcome — hang only; no chat panel
   return {
-    greets: ['Enter a workspace', 'Create a board', 'Try a demo', 'Poke me'],
+    greets: [
+      'Hey User 👋',
+      'Circuit-sidekick here',
+      'Enter a workspace →',
+      'I only chat inside',
+    ],
+    homeIntro:
+      "Hey User — I'm TriegmaBot, your slightly over-caffeinated circuit-sidekick. Duck into a workspace (or smash Enter Triegma) and I'll hang with you for real tips. Chat stays closed out here — go inside first!",
     intro:
-      'Welcome! Enter or create a workspace to start designing — then ask me anything along the way.',
-    starters: ['Enter a workspace', 'Create a board', 'What is Triegma?'],
+      "Hey User — enter or create a workspace and I'll open chat there. Home is just my hello wave.",
+    starters: [],
   }
+}
+
+export function isBoardPath(pathname: string) {
+  return pathname.startsWith('/board')
+}
+
+export function isHomePath(pathname: string) {
+  return pathname === '/'
 }

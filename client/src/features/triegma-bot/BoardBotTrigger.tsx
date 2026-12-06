@@ -6,32 +6,45 @@ type Props = {
   open: boolean
   onClick: () => void
   greets?: string[]
+  /** Long intro shown instead of cycling pills (home click) */
+  pinnedMessage?: string
+  ariaLabel?: string
 }
 
 const DEFAULT_GREETS = ['Hey!', 'Poke me', 'Ask away']
 
-/** Hangs from the live navbar — sways, blinks, greets from the antenna until opened */
-export function BoardBotTrigger({ open, onClick, greets = DEFAULT_GREETS }: Props) {
+/** Hangs from the live navbar — sways, blinks, greets from the antenna */
+export function BoardBotTrigger({
+  open,
+  onClick,
+  greets = DEFAULT_GREETS,
+  pinnedMessage,
+  ariaLabel,
+}: Props) {
   const reduce = useReducedMotion()
   const [greetIdx, setGreetIdx] = useState(0)
-  const showGreet = !open
   const lines = greets.length ? greets : DEFAULT_GREETS
+  const showCycle = !open && !pinnedMessage
+  const showPinned = Boolean(pinnedMessage) && !open
 
   useEffect(() => {
     setGreetIdx(0)
   }, [lines.join('|')])
 
   useEffect(() => {
-    if (!showGreet || reduce) return
+    if (!showCycle || reduce) return
     const t = window.setInterval(() => {
       setGreetIdx((i) => (i + 1) % lines.length)
     }, 4200)
     return () => window.clearInterval(t)
-  }, [showGreet, reduce, lines.length])
+  }, [showCycle, reduce, lines.length])
 
   return (
-    <div className={`board-bot-hang${open ? ' board-bot-hang--open' : ''}`}>
-      {/* Rope from navbar */}
+    <div
+      className={`board-bot-hang${open ? ' board-bot-hang--open' : ''}${
+        pinnedMessage ? ' board-bot-hang--pinned' : ''
+      }`}
+    >
       <div className="board-bot-hang__rope" aria-hidden />
 
       <motion.div
@@ -44,9 +57,22 @@ export function BoardBotTrigger({ open, onClick, greets = DEFAULT_GREETS }: Prop
         }
         style={{ transformOrigin: '50% 0%' }}
       >
-        {/* Greeting tag hanging off the antenna */}
         <AnimatePresence mode="wait">
-          {showGreet ? (
+          {showPinned ? (
+            <motion.div
+              key="pinned"
+              className="board-bot-hang__greet board-bot-hang__greet--pinned"
+              initial={reduce ? false : { opacity: 0, y: -6, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.95 }}
+              transition={{ duration: 0.28 }}
+            >
+              <span className="board-bot-hang__greet-string" aria-hidden />
+              <span className="board-bot-hang__greet-pill board-bot-hang__greet-pill--wide">
+                {pinnedMessage}
+              </span>
+            </motion.div>
+          ) : showCycle ? (
             <motion.div
               key={lines[greetIdx % lines.length]}
               className="board-bot-hang__greet"
@@ -67,7 +93,7 @@ export function BoardBotTrigger({ open, onClick, greets = DEFAULT_GREETS }: Prop
           type="button"
           className="board-bot-hang__btn"
           onClick={onClick}
-          aria-label={open ? 'Close TriegmaBot chat' : 'Open TriegmaBot chat'}
+          aria-label={ariaLabel ?? (open ? 'Close TriegmaBot chat' : 'Open TriegmaBot chat')}
           aria-pressed={open}
           title="TriegmaBot"
         >
