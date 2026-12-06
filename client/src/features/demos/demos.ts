@@ -1,5 +1,13 @@
 import type { ArchitectureGraph } from '@triegma/shared'
+import { attachDemoLld } from './demoLlds'
 import { buildGraph, I, type NodeSpec } from './graphKit'
+
+/** Bump when demo graphs / LLDs change so localStorage demos refresh */
+export const DEMO_REVISION = 4
+
+function demoGraph(demoKey: string, graph: ArchitectureGraph): ArchitectureGraph {
+  return attachDemoLld(graph, demoKey)
+}
 
 export type DemoDefinition = {
   key: string
@@ -213,17 +221,17 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       {
         name: 'Local',
         description: 'Single process + local store — no Docker',
-        graph: localApi('Shortener'),
+        graph: demoGraph('url-shortener', localApi('Shortener')),
       },
       {
         name: 'Dockerized',
         description: 'Nginx + API + Postgres + Redis via Compose',
-        graph: dockerStack('Shortener API', true, false),
+        graph: demoGraph('url-shortener', dockerStack('Shortener API', true, false)),
       },
       {
         name: 'Cloud',
         description: 'DNS, CDN, ALB, managed DB/cache, containers',
-        graph: cloudWeb('Shortener API', 'api'),
+        graph: demoGraph('url-shortener', cloudWeb('Shortener API', 'api')),
       },
     ],
   },
@@ -238,17 +246,17 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       {
         name: 'Local',
         description: 'Monolith matching + in-memory state',
-        graph: localApi('Matching'),
+        graph: demoGraph('uber-clone', localApi('Matching')),
       },
       {
         name: 'Dockerized',
         description: 'Services + Redis + Postgres + Kafka locally',
-        graph: dockerStack('Matching API', true, true),
+        graph: demoGraph('uber-clone', dockerStack('Matching API', true, true)),
       },
       {
         name: 'Cloud',
         description: 'Multi-AZ cloud with queues for dispatch',
-        graph: cloudWeb('Matching API', 'rides'),
+        graph: demoGraph('uber-clone', cloudWeb('Matching API', 'rides')),
       },
     ],
   },
@@ -260,16 +268,20 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       'Deliver chats and presence to millions of devices with ordering, fan-out, and media that must not block the hot path.',
     teaches: 'WebSockets vs queues, presence stores, and edge delivery for chat-scale systems.',
     versions: [
-      { name: 'Local', description: 'WebSocket server + memory', graph: localApi('Chat') },
+      {
+        name: 'Local',
+        description: 'WebSocket server + memory',
+        graph: demoGraph('whatsapp', localApi('Chat')),
+      },
       {
         name: 'Dockerized',
         description: 'Chat API + Redis presence + Postgres',
-        graph: dockerStack('Chat API', true, true),
+        graph: demoGraph('whatsapp', dockerStack('Chat API', true, true)),
       },
       {
         name: 'Cloud',
         description: 'Edge + realtime services + async fan-out',
-        graph: cloudWeb('Chat API', 'chat'),
+        graph: demoGraph('whatsapp', cloudWeb('Chat API', 'chat')),
       },
     ],
   },
@@ -281,16 +293,20 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       'Build personalized timelines where writes are rare but reads are enormous — fan-out on write vs read becomes a design choice.',
     teaches: 'Feed fan-out, caching timelines, and async workers for ranking / push.',
     versions: [
-      { name: 'Local', description: 'Single feed API', graph: localApi('Feed') },
+      {
+        name: 'Local',
+        description: 'Single feed API',
+        graph: demoGraph('twitter-feed', localApi('Feed')),
+      },
       {
         name: 'Dockerized',
         description: 'Feed + cache + queue workers',
-        graph: dockerStack('Feed API', true, true),
+        graph: demoGraph('twitter-feed', dockerStack('Feed API', true, true)),
       },
       {
         name: 'Cloud',
         description: 'CDN + timeline services + async fan-out',
-        graph: cloudWeb('Feed API', 'feed'),
+        graph: demoGraph('twitter-feed', cloudWeb('Feed API', 'feed')),
       },
     ],
   },
@@ -302,16 +318,20 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       'Serve a media catalog and stream bytes worldwide without your origin API becoming the bandwidth bottleneck.',
     teaches: 'CDN vs origin, object storage for media, and separating catalog from playback.',
     versions: [
-      { name: 'Local', description: 'Catalog API + local files', graph: localApi('Catalog') },
+      {
+        name: 'Local',
+        description: 'Catalog API + local files',
+        graph: demoGraph('netflix', localApi('Catalog')),
+      },
       {
         name: 'Dockerized',
         description: 'API + object store mock + Redis',
-        graph: dockerStack('Catalog API', true, false),
+        graph: demoGraph('netflix', dockerStack('Catalog API', true, false)),
       },
       {
         name: 'Cloud',
         description: 'Global CDN + object storage + playback API',
-        graph: cloudWeb('Playback API', 'media'),
+        graph: demoGraph('netflix', cloudWeb('Playback API', 'media')),
       },
     ],
   },
@@ -324,16 +344,20 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
     teaches:
       'Design-your-way microservices (cart, order, payment), per-service DBs, and strong consistency around payments.',
     versions: [
-      { name: 'Local', description: 'Checkout monolith', graph: localApi('Checkout') },
+      {
+        name: 'Local',
+        description: 'Checkout monolith',
+        graph: demoGraph('ecommerce', localApi('Checkout')),
+      },
       {
         name: 'Dockerized',
         description: 'Checkout + Postgres + Redis cart',
-        graph: dockerStack('Checkout API', true, false),
+        graph: demoGraph('ecommerce', dockerStack('Checkout API', true, false)),
       },
       {
         name: 'Cloud',
         description: 'Cloud checkout with payments + queues',
-        graph: cloudWeb('Checkout API', 'shop'),
+        graph: demoGraph('ecommerce', cloudWeb('Checkout API', 'shop')),
       },
     ],
   },
@@ -345,16 +369,20 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       'Store short-lived blobs and text with expiry, while downloads stay cheap and metadata stays queryable.',
     teaches: 'Metadata DB vs object storage, TTL/expiry, and CDN for download-heavy traffic.',
     versions: [
-      { name: 'Local', description: 'File on disk + API', graph: localApi('Paste') },
+      {
+        name: 'Local',
+        description: 'File on disk + API',
+        graph: demoGraph('pastebin', localApi('Paste')),
+      },
       {
         name: 'Dockerized',
         description: 'API + Postgres metadata + volume',
-        graph: dockerStack('Paste API', true, false),
+        graph: demoGraph('pastebin', dockerStack('Paste API', true, false)),
       },
       {
         name: 'Cloud',
         description: 'Object storage + CDN downloads',
-        graph: cloudWeb('Paste API', 'media'),
+        graph: demoGraph('pastebin', cloudWeb('Paste API', 'media')),
       },
     ],
   },
@@ -366,16 +394,20 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       'Expose a public API that stays fair under abuse — auth, quotas, and rate limits before your core services feel the load.',
     teaches: 'Edge vs app rate limiting, gateways, and protecting downstream with Redis counters.',
     versions: [
-      { name: 'Local', description: 'API + in-process limiter', graph: localApi('Public API') },
+      {
+        name: 'Local',
+        description: 'API + in-process limiter',
+        graph: demoGraph('public-api', localApi('Public API')),
+      },
       {
         name: 'Dockerized',
         description: 'Nginx + API + Redis limiter',
-        graph: dockerStack('Public API', true, false),
+        graph: demoGraph('public-api', dockerStack('Public API', true, false)),
       },
       {
         name: 'Cloud',
         description: 'Edge WAF + ALB + managed cache',
-        graph: cloudWeb('Public API', 'api'),
+        graph: demoGraph('public-api', cloudWeb('Public API', 'api')),
       },
     ],
   },
@@ -387,16 +419,20 @@ export const DEMO_DEFINITIONS: DemoDefinition[] = [
       'Fan out notifications across channels without blocking the request that triggered them — retries and failure isolation matter.',
     teaches: 'Sync vs async notifiers, worker queues, and designing Order/Payment-style services inside the API node.',
     versions: [
-      { name: 'Local', description: 'Sync notifier process', graph: localApi('Notifier') },
+      {
+        name: 'Local',
+        description: 'Sync notifier process',
+        graph: demoGraph('notifications', localApi('Notifier')),
+      },
       {
         name: 'Dockerized',
         description: 'API + workers + Kafka',
-        graph: dockerStack('Notifier API', true, true),
+        graph: demoGraph('notifications', dockerStack('Notifier API', true, true)),
       },
       {
         name: 'Cloud',
         description: 'Async cloud notification pipeline',
-        graph: cloudWeb('Notifier API', 'notify'),
+        graph: demoGraph('notifications', cloudWeb('Notifier API', 'notify')),
       },
     ],
   },

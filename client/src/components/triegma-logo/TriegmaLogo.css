@@ -1,7 +1,7 @@
 .triegma-logo {
-  --triegma-ink: #e8eaed;
-  --triegma-slate: #a8adb6;
-  --triegma-mist: #6b707a;
+  --triegma-ink: var(--ink);
+  --triegma-slate: var(--slate);
+  --triegma-mist: var(--mist);
 
   display: flex;
   flex-direction: column;

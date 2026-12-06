@@ -15,9 +15,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(232, 234, 237, 0.12) 12%,
-    rgba(232, 234, 237, 0.22) 50%,
-    rgba(232, 234, 237, 0.12) 88%,
+    var(--line) 12%,
+    var(--line-strong) 50%,
+    var(--line) 88%,
     transparent 100%
   );
 }
@@ -37,11 +37,7 @@
 
 .hanging__rope {
   width: 1px;
-  background: linear-gradient(
-    180deg,
-    rgba(232, 234, 237, 0.35),
-    rgba(232, 234, 237, 0.12)
-  );
+  background: linear-gradient(180deg, var(--line-strong), var(--line));
   border-radius: 1px;
 }
 
@@ -49,11 +45,9 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(232, 234, 237, 0.14);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
   backdrop-filter: blur(6px);
 }
 
@@ -62,10 +56,10 @@
   object-fit: contain;
 }
 
-/* Simple Icons are black fills — lift them on dark */
+/* Simple Icons are black fills — invert only in dark */
 .hanging__badge--mono img {
-  filter: brightness(0) invert(0.86);
-  opacity: 0.9;
+  filter: var(--mono-filter);
+  opacity: 0.92;
 }
 
 .hanging__item--peek .hanging__badge {

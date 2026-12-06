@@ -5,10 +5,10 @@
   transform: translateX(-50%);
   z-index: 50;
   background: var(--ink);
-  color: #0a0b0d;
+  color: var(--ink-inverse);
   padding: 0.65rem 1.15rem;
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 600;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-md);
 }

@@ -1,12 +1,20 @@
 .service-node {
   position: relative;
-  width: 128px;
-  background: linear-gradient(180deg, #1a1d26, #14171e);
+  width: 112px;
+  background: var(--node-bg);
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  padding: 0.65rem 0.7rem 0.55rem;
+  border-radius: 10px;
+  padding: 0.4rem 0.45rem 0.35rem;
   text-align: center;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+.service-node:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .service-node__delete {
@@ -17,15 +25,19 @@
   height: 22px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: #1a1d26;
+  background: var(--bg-elev);
   color: var(--slate);
   font-size: 0.7rem;
   line-height: 1;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  transition:
+    opacity 0.12s ease,
+    color 0.12s ease,
+    border-color 0.12s ease;
   z-index: 2;
+  box-shadow: var(--shadow-sm);
 }
 
 .service-node:hover .service-node__delete,
@@ -35,13 +47,20 @@
 }
 
 .service-node__delete:hover {
-  color: #ffb4b4;
-  border-color: rgba(255, 180, 180, 0.45);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
 }
 
 .service-node--selected {
-  border-color: rgba(232, 234, 237, 0.55);
-  box-shadow: 0 0 0 3px rgba(232, 234, 237, 0.1), 0 12px 28px rgba(0, 0, 0, 0.4);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
+  box-shadow:
+    0 0 0 3px var(--accent-soft),
+    var(--shadow-md);
+}
+
+.service-node--editing {
+  z-index: 5;
+  width: 168px;
 }
 
 .service-node--mono {
@@ -49,54 +68,210 @@
 }
 
 .service-node__ico {
-  width: 36px;
-  height: 36px;
-  margin: 0 auto 0.4rem;
-  border-radius: 8px;
-  background: #0e1014;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 0.22rem;
+  border-radius: 6px;
+  background: var(--bg-muted);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
   overflow: hidden;
-  font-size: 0.65rem;
+  font-size: 0.58rem;
   font-weight: 700;
   color: var(--slate);
 }
 
 .service-node__ico img {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
 }
 
 .service-node--mono .service-node__ico img {
-  filter: brightness(0) invert(0.9);
+  filter: var(--mono-filter);
 }
 
 .service-node__label {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0.05rem 0.1rem;
+  margin: 0;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: text;
+  border-radius: 5px;
+  line-height: 1.25;
+}
+
+.service-node__label:hover {
+  background: var(--hover);
+}
+
+.service-node__edit {
+  position: relative;
+  width: 100%;
+}
+
+.service-node__input {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--ink);
+  font: inherit;
   font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.35rem 0.45rem;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.service-node__suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--bg-elev);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  max-height: 220px;
+  overflow: auto;
+  text-align: left;
+}
+
+.service-node__suggest-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.74rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.service-node__suggest-item:hover,
+.service-node__suggest-item--on {
+  background: var(--hover);
+}
+
+.service-node__suggest-item img,
+.service-node__suggest-item .dot {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.service-node__suggest-item .dot {
+  border-radius: 4px;
+  background: var(--bg-muted);
+  border: 1px solid var(--line);
+}
+
+.service-node__suggest-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
 }
 
+.service-node__suggest-meta {
+  color: var(--mist);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.service-node__suggest-empty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  padding: 0.5rem 0.6rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  font-size: 0.7rem;
+  color: var(--slate);
+  text-align: left;
+}
+
+.service-node__suggest-empty strong {
+  color: var(--accent);
+}
+
+.service-node__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.18rem;
+  justify-content: center;
+  margin-top: 0.2rem;
+}
+
 .service-node__badge {
-  margin-top: 0.35rem;
   display: inline-block;
-  font-size: 0.6rem;
-  padding: 0.15rem 0.4rem;
+  font-size: 0.52rem;
+  padding: 0.08rem 0.28rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-muted);
   color: var(--slate);
   border: 1px solid var(--line);
 }
 
 .service-node__badge--soft {
-  margin-left: 0.25rem;
-  opacity: 0.85;
+  opacity: 0.9;
+}
+
+.service-node__badge--custom {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: var(--accent-soft);
+}
+
+.service-node__inside {
+  margin-top: 0.28rem;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.22rem 0.3rem;
+  cursor: pointer;
+  transition:
+    background 0.15s var(--ease),
+    transform 0.15s var(--ease);
+}
+
+.service-node__inside:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
 }
 
 .service-node__handle {
-  width: 8px !important;
-  height: 8px !important;
-  background: #a8adb6 !important;
-  border: none !important;
+  width: 7px !important;
+  height: 7px !important;
+  background: var(--slate) !important;
+  border: 1.5px solid var(--bg-elev) !important;
 }

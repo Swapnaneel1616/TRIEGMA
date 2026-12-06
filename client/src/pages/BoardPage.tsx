@@ -14,14 +14,21 @@ import {
   BackgroundVariant,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { getActiveVersion, type ArchitectureNodeData, type Workspace } from '@triegma/shared'
 import { Button } from '@/components/ui/Button'
 import { Toast } from '@/components/ui/Toast'
+import { BoardCallbacksProvider } from '@/features/board/BoardCallbacks'
+import { boardDefaultEdgeOptions, boardEdgeTypes } from '@/features/board/BoardEdge'
 import { ServiceNode } from '@/features/board/ServiceNode'
 import { VersionBar } from '@/features/board/VersionBar'
 import { usePaletteResize } from '@/features/board/usePaletteResize'
-import { Palette } from '@/features/palette/Palette'
+import { InternalsStudio } from '@/features/internals/InternalsStudio'
 import { ConfigDrawer } from '@/features/node-config/ConfigDrawer'
+import { isDesignableNode } from '@/features/node-config/serviceGuides'
+import { Palette } from '@/features/palette/Palette'
+import { ThemeToggle } from '@/features/theme/ThemeToggle'
+import { useTheme } from '@/features/theme/ThemeProvider'
 import { getCatalogItem, type CatalogItem } from '@/lib/catalog/icons'
 import {
   addVersion,
@@ -38,24 +45,49 @@ function toFlowNodes(raw: Node[]): Node[] {
   return raw.map((n) => ({ ...n, type: 'service' }))
 }
 
+function toFlowEdges(raw: Edge[]): Edge[] {
+  return raw.map((e) => ({
+    ...e,
+    type: 'board',
+    label: typeof e.label === 'string' && e.label ? e.label : 'http',
+  }))
+}
+
 function graphFromWorkspace(ws: Workspace) {
   const active = getActiveVersion(ws)
   return {
     nodes: toFlowNodes((active?.graph.nodes ?? []) as Node[]),
-    edges: (active?.graph.edges ?? []) as Edge[],
+    edges: toFlowEdges((active?.graph.edges ?? []) as Edge[]),
   }
+}
+
+function nodeIsDesignable(data: ArchitectureNodeData) {
+  const catalog = getCatalogItem(data.catalogId)
+  return isDesignableNode({
+    catalogId: data.catalogId,
+    label: data.label,
+    kind: catalog?.kind,
+    topic: catalog?.topic ?? data.topic,
+    subtopic: catalog?.subtopic ?? data.subtopic,
+    provider: catalog?.provider ?? data.provider,
+  })
 }
 
 export function BoardPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const reduceMotion = useReducedMotion()
+  const { resolved: themeResolved } = useTheme()
   const [workspace, setWorkspace] = useState<Workspace | undefined>(() => getWorkspace(id))
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [drillId, setDrillId] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const { width: paletteWidth, startResize } = usePaletteResize()
+  const canvasDot =
+    themeResolved === 'dark' ? 'rgba(232,234,237,0.09)' : 'rgba(18,21,28,0.1)'
 
   const reloadWorkspace = useCallback(() => {
     const ws = getWorkspace(id)
@@ -73,11 +105,35 @@ export function BoardPage() {
     setNodes(g.nodes)
     setEdges(g.edges)
     setSelectedId(null)
+    setDrillId(null)
   }, [id, navigate, reloadWorkspace, setNodes, setEdges])
 
   const selectedNode = nodes.find((n) => n.id === selectedId)
   const selectedData = selectedNode?.data as ArchitectureNodeData | undefined
   const selectedCatalog = selectedData ? getCatalogItem(selectedData.catalogId) : undefined
+  const selectedDesignable = selectedData ? nodeIsDesignable(selectedData) : false
+  const showInfraDrawer = Boolean(selectedData && !selectedDesignable && !drillId)
+
+  const drillNode = drillId ? nodes.find((n) => n.id === drillId) : undefined
+  const drillData = drillNode?.data as ArchitectureNodeData | undefined
+
+  const updateNodeData = useCallback(
+    (nodeId: string, data: ArchitectureNodeData) => {
+      setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, data } : n)))
+    },
+    [setNodes],
+  )
+
+  const goInside = useCallback((nodeId: string) => {
+    setSelectedId(nodeId)
+    setDrillId(nodeId)
+    setPaletteOpen(false)
+  }, [])
+
+  const boardCallbacks = useMemo(
+    () => ({ updateNodeData, goInside }),
+    [updateNodeData, goInside],
+  )
 
   const onConnect = useCallback(
     (connection: Connection) => {
@@ -85,8 +141,8 @@ export function BoardPage() {
         addEdge(
           {
             ...connection,
+            type: 'board',
             label: 'http',
-            style: { stroke: 'rgba(168,173,182,0.55)' },
           },
           eds,
         ),
@@ -195,137 +251,185 @@ export function BoardPage() {
     setNodes(g.nodes)
     setEdges(g.edges)
     setSelectedId(null)
+    setDrillId(null)
+  }
+
+  const exitDrill = () => {
+    setDrillId(null)
+    setToast('Back on the board')
+    window.setTimeout(() => setToast(null), 1400)
   }
 
   if (!workspace) return null
 
   return (
-    <main
-      className={`board-page${selectedId ? ' board-page--drawer' : ''}${
-        paletteOpen ? ' board-page--palette-open' : ''
-      }`}
-      style={
-        {
-          '--palette-width': `${paletteWidth}px`,
-        } as CSSProperties
-      }
-    >
-      <header className="board-page__top">
-        <div className="board-page__top-left">
-          <Link to="/workspaces" className="board-page__crumb">
-            ← Workspaces
-          </Link>
-          <h1>
-            {workspace.name}
-            {workspace.isDemo ? <span className="board-page__demo-pill">Demo</span> : null}
-          </h1>
-        </div>
-
-        <div className="board-page__top-right">
-          <VersionBar
-            workspace={workspace}
-            onSelect={switchVersion}
-            onAdd={(name) => {
-              saveActiveGraph(id, currentGraph)
-              const ws = addVersion(id, name, { cloneActive: true })
-              if (!ws) return
-              setWorkspace(ws)
-              const g = graphFromWorkspace(ws)
-              setNodes(g.nodes)
-              setEdges(g.edges)
-              setToast(`Created ${name}`)
-              window.setTimeout(() => setToast(null), 1600)
-            }}
-            onRename={(versionId, name) => {
-              const ws = renameVersion(id, versionId, name)
-              if (ws) setWorkspace(ws)
-            }}
-          />
-          <div className="board-page__actions">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="board-page__palette-toggle"
-              onClick={() => setPaletteOpen((v) => !v)}
-            >
-              Services
-            </Button>
-            <Button variant="ghost" size="sm" onClick={exportJson}>
-              Export
-            </Button>
-            <Button size="sm" onClick={save}>
-              Save
-            </Button>
+    <BoardCallbacksProvider value={boardCallbacks}>
+      <main
+        className={`board-page${showInfraDrawer ? ' board-page--drawer' : ''}${
+          paletteOpen ? ' board-page--palette-open' : ''
+        }${drillId ? ' board-page--drill' : ''}`}
+        style={
+          {
+            '--palette-width': `${paletteWidth}px`,
+          } as CSSProperties
+        }
+      >
+        <header className="board-page__top">
+          <div className="board-page__top-left">
+            <Link to="/workspaces" className="board-page__crumb">
+              ← Workspaces
+            </Link>
+            <h1>
+              {workspace.name}
+              {workspace.isDemo ? <span className="board-page__demo-pill">Demo</span> : null}
+            </h1>
           </div>
-        </div>
-      </header>
 
-      <div className="board-page__main">
-        <div className="board-page__palette-shell">
-          <Palette onAdd={addCatalogItem} />
-          <button
-            type="button"
-            className="board-page__resize"
-            aria-label="Resize services panel"
-            onPointerDown={startResize}
-          />
-        </div>
+          <div className="board-page__top-right">
+            {!drillId ? (
+              <VersionBar
+                workspace={workspace}
+                onSelect={switchVersion}
+                onAdd={(name) => {
+                  saveActiveGraph(id, currentGraph)
+                  const ws = addVersion(id, name, { cloneActive: true })
+                  if (!ws) return
+                  setWorkspace(ws)
+                  const g = graphFromWorkspace(ws)
+                  setNodes(g.nodes)
+                  setEdges(g.edges)
+                  setToast(`Created ${name}`)
+                  window.setTimeout(() => setToast(null), 1600)
+                }}
+                onRename={(versionId, name) => {
+                  const ws = renameVersion(id, versionId, name)
+                  if (ws) setWorkspace(ws)
+                }}
+              />
+            ) : (
+              <p className="board-page__drill-hint">Designing inside the selected API node</p>
+            )}
+            <div className="board-page__actions">
+              <ThemeToggle compact />
+              {!drillId ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="board-page__palette-toggle"
+                    onClick={() => setPaletteOpen((v) => !v)}
+                  >
+                    Services
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={exportJson}>
+                    Export
+                  </Button>
+                </>
+              ) : null}
+              <Button size="sm" onClick={save}>
+                Save
+              </Button>
+            </div>
+          </div>
+        </header>
 
-        {paletteOpen && (
-          <button
-            type="button"
-            className="board-page__palette-backdrop"
-            aria-label="Close services"
-            onClick={() => setPaletteOpen(false)}
-          />
-        )}
+        <div className="board-page__main">
+          {!drillId ? (
+            <div className="board-page__palette-shell">
+              <Palette onAdd={addCatalogItem} />
+              <button
+                type="button"
+                className="board-page__resize"
+                aria-label="Resize services panel"
+                onPointerDown={startResize}
+              />
+            </div>
+          ) : null}
 
-        <div className="board-page__canvas">
-          {nodes.length === 0 && (
-            <div className="board-page__hint">Add a service from the palette</div>
-          )}
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            nodeTypes={nodeTypes}
-            onNodeClick={(_, node) => setSelectedId(node.id)}
-            onPaneClick={() => setSelectedId(null)}
-            onNodesDelete={(deleted) => {
-              if (deleted.some((n) => n.id === selectedId)) setSelectedId(null)
-            }}
-            deleteKeyCode={['Backspace', 'Delete']}
-            fitView
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background
-              variant={BackgroundVariant.Dots}
-              gap={24}
-              size={1}
-              color="rgba(232,234,237,0.08)"
+          {paletteOpen && !drillId ? (
+            <button
+              type="button"
+              className="board-page__palette-backdrop"
+              aria-label="Close services"
+              onClick={() => setPaletteOpen(false)}
             />
-            <Controls />
-            <MiniMap pannable zoomable />
-          </ReactFlow>
+          ) : null}
+
+          <div className="board-page__canvas">
+            {/* Unmount board React Flow while drilled-in — avoids dual RF stores / white-screen crashes */}
+            <AnimatePresence mode="wait">
+              {drillId && drillData ? (
+                <InternalsStudio
+                  key={`drill-${drillId}`}
+                  nodeLabel={drillData.label}
+                  data={drillData}
+                  onChange={(next) => updateNodeData(drillId, next)}
+                  onExit={exitDrill}
+                />
+              ) : (
+                <motion.div
+                  key="board-flow"
+                  className="board-page__flow-wrap"
+                  initial={reduceMotion ? false : { opacity: 0.85, scale: 0.985 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, scale: 1.02 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {nodes.length === 0 && (
+                    <div className="board-page__hint">
+                      Add a service from the palette · click a name to rename · Go inside on APIs
+                    </div>
+                  )}
+                  <ReactFlow
+                    nodes={nodes}
+                    edges={edges}
+                    onNodesChange={onNodesChange}
+                    onEdgesChange={onEdgesChange}
+                    onConnect={onConnect}
+                    nodeTypes={nodeTypes}
+                    edgeTypes={boardEdgeTypes}
+                    defaultEdgeOptions={boardDefaultEdgeOptions}
+                    onNodeClick={(_, node) => setSelectedId(node.id)}
+                    onNodeDoubleClick={(_, node) => {
+                      const data = node.data as ArchitectureNodeData
+                      if (nodeIsDesignable(data)) goInside(node.id)
+                    }}
+                    onPaneClick={() => setSelectedId(null)}
+                    onNodesDelete={(deleted) => {
+                      if (deleted.some((n) => n.id === selectedId)) setSelectedId(null)
+                    }}
+                    deleteKeyCode={['Backspace', 'Delete']}
+                    fitView
+                    proOptions={{ hideAttribution: true }}
+                  >
+                    <Background
+                      variant={BackgroundVariant.Dots}
+                      gap={24}
+                      size={1}
+                      color={canvasDot}
+                    />
+                    <Controls />
+                    <MiniMap pannable zoomable />
+                  </ReactFlow>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {showInfraDrawer && selectedData ? (
+            <ConfigDrawer
+              data={selectedData}
+              catalogItem={selectedCatalog}
+              onClose={() => setSelectedId(null)}
+              onChange={(next) => {
+                if (selectedId) updateNodeData(selectedId, next)
+              }}
+            />
+          ) : null}
         </div>
 
-        {selectedData && (
-          <ConfigDrawer
-            data={selectedData}
-            catalogItem={selectedCatalog}
-            onClose={() => setSelectedId(null)}
-            onChange={(next) => {
-              setNodes((prev) =>
-                prev.map((n) => (n.id === selectedId ? { ...n, data: next } : n)),
-              )
-            }}
-          />
-        )}
-      </div>
-
-      {toast ? <Toast message={toast} /> : null}
-    </main>
+        {toast ? <Toast message={toast} /> : null}
+      </main>
+    </BoardCallbacksProvider>
   )
 }

@@ -11,6 +11,23 @@
       rel="stylesheet"
     />
     <title>Triegma — Draw · Develop · Deploy</title>
+    <script>
+      ;(function () {
+        try {
+          var key = 'triegma.theme'
+          var pref = localStorage.getItem(key)
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system'
+          var dark =
+            pref === 'dark' ||
+            (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.setAttribute('data-theme', pref)
+          document.documentElement.setAttribute('data-resolved', dark ? 'dark' : 'light')
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'system')
+          document.documentElement.setAttribute('data-resolved', 'light')
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

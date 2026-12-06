@@ -18,8 +18,17 @@
   border-radius: 8px;
   border: 1px solid var(--line);
   padding: 0 0.75rem;
-  background: #0e1014;
+  background: var(--bg-input);
   color: var(--ink);
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+
+.palette__search input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .palette__scroll {
@@ -71,6 +80,7 @@
   letter-spacing: 0;
   text-transform: none;
   font-weight: 600;
+  background: var(--bg-muted);
 }
 
 .palette__item {
@@ -85,10 +95,13 @@
   font-size: 0.84rem;
   cursor: pointer;
   text-align: left;
+  transition:
+    background 0.12s var(--ease),
+    color 0.12s var(--ease);
 }
 
 .palette__item:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--hover);
   color: var(--ink);
 }
 
@@ -96,7 +109,7 @@
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: #0e1014;
+  background: var(--bg-muted);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
@@ -113,7 +126,7 @@
 }
 
 .palette__item--mono .palette__ico img {
-  filter: brightness(0) invert(0.86);
+  filter: var(--mono-filter);
 }
 
 .palette__item-text {

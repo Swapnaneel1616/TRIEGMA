@@ -65,18 +65,18 @@
   border-radius: 8px;
   font-size: 0.86rem;
   color: var(--slate);
-  background: #0e1014;
+  background: var(--bg-input);
   cursor: pointer;
 }
 
 .config-drawer__radio label.on {
-  border-color: rgba(232, 234, 237, 0.4);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
   color: var(--ink);
-  background: rgba(232, 234, 237, 0.06);
+  background: var(--accent-soft);
 }
 
 .config-drawer__radio input {
-  accent-color: #e8eaed;
+  accent-color: var(--accent);
 }
 
 .service-guide {
@@ -105,7 +105,7 @@
 }
 
 .service-guide__list--warn li::marker {
-  color: #c4a37a;
+  color: color-mix(in srgb, #c4a37a 80%, var(--ink));
 }
 
 .service-guide__chips {
@@ -120,7 +120,7 @@
   border-radius: 999px;
   border: 1px solid var(--line);
   color: var(--mist);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-muted);
 }
 
 .service-guide__alts {
@@ -170,7 +170,7 @@
   padding: 0.7rem 0.75rem;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #0e1014;
+  background: var(--bg-input);
   color: var(--ink);
   cursor: pointer;
 }
@@ -201,7 +201,7 @@
 .ms-tree__add {
   width: 100%;
   min-width: 0;
-  background: #0e1014;
+  background: var(--bg-input);
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--ink);
@@ -246,7 +246,7 @@
 
 .ms-service__saved {
   font-size: 0.75rem;
-  color: #9dba9a;
+  color: var(--ok);
 }
 
 .ms-service__footer {
@@ -265,7 +265,7 @@
   padding: 0.75rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #0e1014;
+  background: var(--bg-input);
 }
 
 .ms-config-form__actions {
@@ -302,7 +302,7 @@
 .ms-tree__remove:hover,
 .ms-classes__chip button:hover,
 .ms-attach__chip button:hover {
-  color: #ffb4b4;
+  color: var(--danger);
 }
 
 .ms-classes {
@@ -319,7 +319,7 @@
   padding: 0.2rem 0.45rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-muted);
   color: var(--slate);
   font-size: 0.72rem;
 }
@@ -370,7 +370,7 @@
 }
 
 .ms-tree__icon--folder {
-  color: #c9d4e3;
+  color: var(--accent);
 }
 
 .ms-tree__name {

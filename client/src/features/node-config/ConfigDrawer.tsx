@@ -1,6 +1,5 @@
 import type { ArchitectureNodeData, LbAlgorithm, LoadBalancerProvider } from '@triegma/shared'
 import type { CatalogItem } from '@/lib/catalog/icons'
-import { MicroserviceDesigner } from './MicroserviceDesigner'
 import { ServiceGuide } from './ServiceGuide'
 import { isDesignableNode, type GuideContext } from './serviceGuides'
 import './config-drawer.css'
@@ -43,7 +42,6 @@ export function ConfigDrawer({ data, catalogItem, onChange, onClose }: Props) {
   const kind = catalogItem?.kind ?? 'generic'
   const ctx = guideCtx(data, catalogItem)
   const designable = isDesignableNode(ctx)
-  const designing = designable && (data.internals?.services?.length ?? 0) > 0
 
   const patch = (partial: Partial<ArchitectureNodeData>) => {
     const next = { ...data, ...partial }
@@ -51,8 +49,25 @@ export function ConfigDrawer({ data, catalogItem, onChange, onClose }: Props) {
     onChange(next)
   }
 
+  if (designable) {
+    return (
+      <aside className="config-drawer">
+        <div className="config-drawer__head">
+          <h2>{data.label}</h2>
+          <button type="button" className="config-drawer__close" onClick={onClose}>
+            ✕
+          </button>
+        </div>
+        <p className="config-drawer__hint">
+          This is an API / app node. Use <strong>Go inside →</strong> on the node to design
+          microservices, folders, and files on the full canvas.
+        </p>
+      </aside>
+    )
+  }
+
   return (
-    <aside className={`config-drawer${designing ? ' config-drawer--design' : ''}`}>
+    <aside className="config-drawer">
       <div className="config-drawer__head">
         <h2>{data.label}</h2>
         <button type="button" className="config-drawer__close" onClick={onClose}>
@@ -60,10 +75,7 @@ export function ConfigDrawer({ data, catalogItem, onChange, onClose }: Props) {
         </button>
       </div>
 
-      {designable ? (
-        <MicroserviceDesigner data={data} onChange={onChange} />
-      ) : (
-        <>
+      <>
           {kind === 'load_balancer' && (
             <>
               <div className="config-drawer__sec">Provider</div>
@@ -267,8 +279,7 @@ export function ConfigDrawer({ data, catalogItem, onChange, onClose }: Props) {
           )}
 
           <ServiceGuide ctx={ctx} />
-        </>
-      )}
+      </>
     </aside>
   )
 }

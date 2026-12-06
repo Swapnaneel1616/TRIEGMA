@@ -1,16 +1,72 @@
+/* Triegma design tokens — light default, dark + system via data-theme / data-resolved */
+
 :root {
-  --bg: #0a0b0d;
-  --bg-elev: #12141a;
-  --bg-panel: #16181f;
-  --ink: #e8eaed;
-  --slate: #a8adb6;
-  --mist: #6b707a;
-  --line: rgba(232, 234, 237, 0.12);
-  --line-strong: rgba(232, 234, 237, 0.22);
-  --glow: rgba(92, 107, 122, 0.16);
-  --radius: 10px;
   --font: 'Figtree', 'Segoe UI', system-ui, sans-serif;
   --font-display: 'Syne', 'Figtree', system-ui, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 24px 48px rgba(15, 23, 42, 0.12);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --accent: #3b6ea5;
+  --accent-soft: rgba(59, 110, 165, 0.12);
+  --danger: #c45c5c;
+  --ok: #3d7a4a;
+
+  /* Light (default) — Eraser-like calm surface */
+  --bg: #f4f6f8;
+  --bg-elev: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-muted: #eef1f5;
+  --bg-input: #f8fafc;
+  --bg-canvas: #eef1f5;
+  --ink: #12151c;
+  --ink-inverse: #f8fafc;
+  --slate: #5c6570;
+  --mist: #8b939e;
+  --line: rgba(18, 21, 28, 0.08);
+  --line-strong: rgba(18, 21, 28, 0.16);
+  --glow: rgba(59, 110, 165, 0.1);
+  --nav-bg: rgba(244, 246, 248, 0.86);
+  --overlay: rgba(15, 23, 42, 0.4);
+  --hover: rgba(18, 21, 28, 0.04);
+  --card-bg: #ffffff;
+  --card-demo-bg: linear-gradient(165deg, #ffffff 0%, #f3f7fb 100%);
+  --node-bg: linear-gradient(180deg, #ffffff, #f7f9fb);
+  --mono-filter: none;
+  --canvas-dot: rgba(18, 21, 28, 0.1);
+  --control-bg: #ffffff;
+}
+
+html[data-resolved='dark'] {
+  --bg: #0c0e12;
+  --bg-elev: #14171e;
+  --bg-panel: #161a22;
+  --bg-muted: #1a1e27;
+  --bg-input: #0e1117;
+  --bg-canvas: #0d1016;
+  --ink: #e8eaed;
+  --ink-inverse: #0c0e12;
+  --slate: #a8adb6;
+  --mist: #7a808a;
+  --line: rgba(232, 234, 237, 0.1);
+  --line-strong: rgba(232, 234, 237, 0.2);
+  --glow: rgba(120, 140, 170, 0.12);
+  --nav-bg: rgba(12, 14, 18, 0.88);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --hover: rgba(255, 255, 255, 0.05);
+  --card-bg: #161a22;
+  --card-demo-bg: linear-gradient(165deg, #1a2030 0%, #14181f 100%);
+  --node-bg: linear-gradient(180deg, #1c212b, #151920);
+  --mono-filter: brightness(0) invert(0.88);
+  --canvas-dot: rgba(232, 234, 237, 0.09);
+  --control-bg: #161a22;
+  --accent: #6ea8ff;
+  --accent-soft: rgba(110, 168, 255, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 28px 56px rgba(0, 0, 0, 0.45);
 }
 
 *,
@@ -26,22 +82,41 @@ body,
   min-height: 100%;
 }
 
+html {
+  color-scheme: light;
+}
+
+html[data-resolved='dark'] {
+  color-scheme: dark;
+}
+
 body {
   font-family: var(--font);
   background: var(--bg);
   color: var(--ink);
-  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.22s var(--ease), color 0.22s var(--ease);
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
 a {
   color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
 }

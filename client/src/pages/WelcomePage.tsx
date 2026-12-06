@@ -4,7 +4,9 @@ import { TriegmaLogo } from '@/components/triegma-logo/TriegmaLogo'
 import { HangingIcons } from '@/components/hanging-icons/HangingIcons'
 import { Button } from '@/components/ui/Button'
 import { DEMO_DEFINITIONS } from '@/features/demos/demos'
-import { PILLARS, PROBLEM, WALKTHROUGH } from '@/features/home/walkthrough'
+import { WalkReel } from '@/features/home/WalkReel'
+import { PILLARS, PROBLEM, WALK_SECTIONS } from '@/features/home/walkthrough'
+import { ThemeToggle } from '@/features/theme/ThemeToggle'
 import { openDemoWorkspace } from '@/lib/storage/workspaces'
 import './welcome-page.css'
 
@@ -22,6 +24,7 @@ export function WelcomePage() {
       <header className="home__nav">
         <TriegmaLogo variant="compact" loop={false} />
         <div className="home__nav-actions">
+          <ThemeToggle />
           <button type="button" className="home__nav-link" onClick={() => navigate('/workspaces')}>
             Workspaces
           </button>
@@ -31,6 +34,7 @@ export function WelcomePage() {
         </div>
       </header>
 
+      {/* 1 — Hero: brand first */}
       <section className="home-hero">
         <HangingIcons />
         <div className="home-hero__glow home-hero__glow--a" />
@@ -62,8 +66,7 @@ export function WelcomePage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.45, delay: 1.4 }}
           >
-            The system design playground where architectures stay alive — versions, microservices,
-            and tradeoffs in one board.
+            System design that stays alive — board, versions, and the codebase inside.
           </motion.p>
 
           <motion.div
@@ -77,10 +80,10 @@ export function WelcomePage() {
               type="button"
               className="home-hero__ghost"
               onClick={() =>
-                document.getElementById('walkthrough')?.scrollIntoView({ behavior: 'smooth' })
+                document.getElementById('see-it')?.scrollIntoView({ behavior: 'smooth' })
               }
             >
-              See walkthrough
+              Watch the reels
             </button>
           </motion.div>
         </div>
@@ -88,101 +91,110 @@ export function WelcomePage() {
         <p className="home-hero__foot">v1 · No account required</p>
       </section>
 
-      <section className="home-section home-section--problem" id="problem">
-        <div className="home-section__inner">
-          <p className="home-kicker">Why Triegma</p>
-          <h2>{PROBLEM.title}</h2>
-          <p className="home-lead">{PROBLEM.body}</p>
-          <ul className="home-problem-list">
-            {PROBLEM.points.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
+      {/* 2 — Opening product reel (visual first) */}
+      <section className="home-section home-section--reel" id="see-it">
+        <div className="home-section__inner home-section__inner--wide">
+          <p className="home-kicker">See it move</p>
+          <h2>Edges that flow. Boards that evolve.</h2>
+          <p className="home-lead home-lead--tight">
+            Short loops — like a product walkthrough, not a wall of steps.
+          </p>
+          <WalkReel kind="board" />
         </div>
       </section>
 
-      <section className="home-section" id="pillars">
+      {/* 3 — Problem (one short section) */}
+      <section className="home-section home-section--problem" id="problem">
+        <div className="home-section__inner home-section__inner--narrow">
+          <p className="home-kicker">Why</p>
+          <h2>{PROBLEM.title}</h2>
+          <p className="home-lead">{PROBLEM.body}</p>
+        </div>
+      </section>
+
+      {/* 4 — Pillars as compact strip, not cards dump */}
+      <section className="home-section home-section--pillars" id="pillars">
         <div className="home-section__inner">
-          <p className="home-kicker">What it is</p>
-          <h2>Three modes, one playground</h2>
-          <div className="home-pillars">
+          <div className="home-pillar-strip">
             {PILLARS.map((p) => (
-              <article key={p.name} className="home-pillar">
-                <h3>{p.name}</h3>
-                <p>{p.text}</p>
-              </article>
+              <div key={p.name} className="home-pillar-strip__item">
+                <strong>{p.name}</strong>
+                <span>{p.text}</span>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="home-section home-section--walk" id="walkthrough">
-        <div className="home-section__inner">
-          <p className="home-kicker">Complete walkthrough</p>
-          <h2>From home to a designed API</h2>
-          <p className="home-lead">
-            Follow these steps once — after that, demos and blank workspaces use the same muscle
-            memory.
-          </p>
-          <ol className="home-steps">
-            {WALKTHROUGH.map((s) => (
-              <li key={s.step} className="home-step">
-                <span className="home-step__num">{s.step}</span>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      {/* 5 — One section per capability (Eraser-style divide) */}
+      {WALK_SECTIONS.map((section, i) => {
+        const visualLeft = section.visualFirst !== false
+        return (
+          <section
+            key={section.id}
+            id={section.id}
+            className={`home-section home-feature${i % 2 === 1 ? ' home-feature--alt' : ''}`}
+          >
+            <div
+              className={`home-section__inner home-feature__grid${
+                visualLeft ? '' : ' home-feature__grid--flip'
+              }`}
+            >
+              <div className="home-feature__visual">
+                <WalkReel kind={section.reel} />
+              </div>
+              <div className="home-feature__copy">
+                <p className="home-kicker">{section.kicker}</p>
+                <h2>{section.title}</h2>
+                <p className="home-lead home-lead--tight">{section.line}</p>
+                <button
+                  type="button"
+                  className="home-feature__link"
+                  onClick={() => navigate('/workspaces')}
+                >
+                  Try it →
+                </button>
+              </div>
+            </div>
+          </section>
+        )
+      })}
 
+      {/* 6 — Demos alone */}
       <section className="home-section" id="demos">
         <div className="home-section__inner">
-          <p className="home-kicker">Demo workspaces</p>
-          <h2>Practice on real system-design problems</h2>
-          <p className="home-lead">
-            Each demo opens with Local → Dockerized → Cloud versions already seeded. Open one, switch
-            versions, then Design your way inside the API.
+          <p className="home-kicker">Demo boards</p>
+          <h2>Pick a problem. Steal the graph.</h2>
+          <p className="home-lead home-lead--tight">
+            Local · Dockerized · Cloud — plus LLD when you Go inside.
           </p>
 
           <div className="home-demos">
-            {DEMO_DEFINITIONS.map((demo, i) => (
-              <article key={demo.key} className="home-demo">
-                <header className="home-demo__head">
-                  <span className="home-demo__index">{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{demo.name}</h3>
-                </header>
-                <p className="home-demo__problem">
-                  <strong>Problem.</strong> {demo.problem}
-                </p>
-                <p className="home-demo__teaches">
-                  <strong>You practice.</strong> {demo.teaches}
-                </p>
-                <p className="home-demo__meta">
-                  Versions: {demo.versions.map((v) => v.name).join(' · ')}
-                </p>
-                <Button size="sm" onClick={() => openDemo(demo.key)}>
-                  Open demo
-                </Button>
-              </article>
+            {DEMO_DEFINITIONS.map((demo) => (
+              <button
+                key={demo.key}
+                type="button"
+                className="home-demo home-demo--compact"
+                onClick={() => openDemo(demo.key)}
+              >
+                <span className="home-demo__chip">DEMO</span>
+                <h3>{demo.name}</h3>
+                <p>{demo.description}</p>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
+      {/* 7 — Close */}
       <section className="home-section home-section--end">
         <div className="home-section__inner home-section__inner--end">
-          <h2>Ready to draw</h2>
-          <p className="home-lead">
-            Start blank or steal a demo graph. Your boards stay in this browser until the server
-            lands.
-          </p>
+          <h2>Blank board or a demo</h2>
+          <p className="home-lead">New workspaces start empty. Demos are optional.</p>
           <div className="home-hero__cta">
             <Button onClick={() => navigate('/workspaces')}>Go to workspaces</Button>
-            <Button variant="ghost" onClick={() => openDemo('ecommerce')}>
-              Try E-commerce Checkout
+            <Button variant="ghost" onClick={() => openDemo('url-shortener')}>
+              Open URL Shortener
             </Button>
           </div>
         </div>

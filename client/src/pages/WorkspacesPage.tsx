@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { TriegmaLogo } from '@/components/triegma-logo/TriegmaLogo'
 import { Button } from '@/components/ui/Button'
+import { ThemeToggle } from '@/features/theme/ThemeToggle'
 import { NewWorkspaceModal } from '@/features/workspaces/NewWorkspaceModal'
 import { DEMO_DEFINITIONS } from '@/features/demos/demos'
 import {
@@ -32,9 +33,12 @@ export function WorkspacesPage() {
         <Link to="/" className="workspaces-page__brand">
           <TriegmaLogo variant="compact" loop={false} />
         </Link>
-        <Button size="sm" onClick={() => setOpen(true)}>
-          New workspace
-        </Button>
+        <div className="workspaces-page__top-actions">
+          <ThemeToggle compact />
+          <Button size="sm" onClick={() => setOpen(true)}>
+            New workspace
+          </Button>
+        </div>
       </header>
 
       <section className="workspaces-page__body">
@@ -78,7 +82,7 @@ export function WorkspacesPage() {
         <header className="workspaces-page__section-head workspaces-page__section-head--demos">
           <div>
             <h2>Demo Boards</h2>
-            <p>Each demo includes Local → Dockerized → Cloud versions</p>
+            <p>Local → Dockerized → Cloud, plus ready LLD when you Go inside the API</p>
           </div>
         </header>
 

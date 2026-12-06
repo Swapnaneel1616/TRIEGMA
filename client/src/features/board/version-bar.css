@@ -25,7 +25,7 @@
   height: 36px;
   border-radius: 8px;
   border: 1px solid var(--line-strong);
-  background: #0e1014;
+  background: var(--bg-input);
   color: var(--ink);
   padding: 0 0.55rem;
 }
@@ -38,6 +38,10 @@
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.version-bar__rename:hover {
+  color: var(--ink);
 }
 
 .version-bar__desc {
@@ -61,7 +65,7 @@
   height: 36px;
   border-radius: 8px;
   border: 1px solid var(--line-strong);
-  background: #0e1014;
+  background: var(--bg-input);
   color: var(--ink);
   padding: 0 0.7rem;
 }

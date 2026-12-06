@@ -5,7 +5,7 @@ import {
   type Workspace,
   type WorkspaceVersion,
 } from '@triegma/shared'
-import { DEMO_DEFINITIONS } from '@/features/demos/demos'
+import { DEMO_DEFINITIONS, DEMO_REVISION } from '@/features/demos/demos'
 
 const STORAGE_KEY = 'triegma.workspaces.v2'
 const LEGACY_KEY = 'triegma.workspaces.v1'
@@ -232,26 +232,46 @@ export function deleteWorkspace(id: string) {
 
 export function ensureDemosSeeded(): Workspace[] {
   const all = readAll()
-  const existingKeys = new Set(all.filter((w) => w.isDemo && w.demoKey).map((w) => w.demoKey))
   let changed = false
   for (const demo of DEMO_DEFINITIONS) {
-    if (existingKeys.has(demo.key)) continue
     const versions = demo.versions.map((v) =>
       makeVersion(v.name, structuredClone(v.graph), v.description),
     )
-    const ts = nowIso()
-    all.push({
-      id: `demo-${demo.key}`,
-      name: demo.name,
-      description: demo.description,
-      createdAt: ts,
-      updatedAt: ts,
-      isDemo: true,
-      demoKey: demo.key,
-      versions,
-      activeVersionId: versions[0].id,
-    })
-    changed = true
+    const idx = all.findIndex((w) => w.isDemo && w.demoKey === demo.key)
+    if (idx < 0) {
+      const ts = nowIso()
+      all.push({
+        id: `demo-${demo.key}`,
+        name: demo.name,
+        description: demo.description,
+        createdAt: ts,
+        updatedAt: ts,
+        isDemo: true,
+        demoKey: demo.key,
+        demoRevision: DEMO_REVISION,
+        versions,
+        activeVersionId: versions[0].id,
+      })
+      changed = true
+      continue
+    }
+    // Refresh demo boards when LLD / graph definitions bump (user boards untouched)
+    if (all[idx].demoRevision !== DEMO_REVISION) {
+      const prevActiveName =
+        all[idx].versions.find((v) => v.id === all[idx].activeVersionId)?.name ?? versions[0].name
+      const active =
+        versions.find((v) => v.name === prevActiveName)?.id ?? versions[0].id
+      all[idx] = {
+        ...all[idx],
+        name: demo.name,
+        description: demo.description,
+        demoRevision: DEMO_REVISION,
+        versions,
+        activeVersionId: active,
+        updatedAt: nowIso(),
+      }
+      changed = true
+    }
   }
   if (changed) writeAll(all)
   return all.filter((w) => w.isDemo)
