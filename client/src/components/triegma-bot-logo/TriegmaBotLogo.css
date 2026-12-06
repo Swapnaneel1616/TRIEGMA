@@ -1,0 +1,239 @@
+.triegmabot-logo {
+  --bot-ink: var(--ink);
+  --bot-accent: var(--accent);
+  --bot-face: color-mix(in srgb, var(--bg-elev) 70%, var(--accent-soft));
+  --bot-head: var(--bg-elev);
+  --bot-glint: #f4f8fc;
+  --bot-blush: color-mix(in srgb, #e8a0a0 55%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--bot-ink);
+  user-select: none;
+}
+
+.triegmabot-logo--interactive {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0.35rem;
+  border-radius: 20px;
+  outline: none;
+}
+
+.triegmabot-logo--interactive:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.triegmabot-logo__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 9rem;
+}
+
+.triegmabot-logo--compact .triegmabot-logo__stage,
+.triegmabot-logo--mark .triegmabot-logo__stage {
+  min-height: 0;
+}
+
+.triegmabot-logo__body-wrap {
+  display: grid;
+  place-items: center;
+}
+
+.triegmabot-logo__mark {
+  width: 148px;
+  height: 148px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.1));
+}
+
+.triegmabot-logo--compact {
+  flex-direction: row;
+  gap: 0.75rem;
+}
+
+.triegmabot-logo--compact .triegmabot-logo__mark {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.08));
+}
+
+.triegmabot-logo--mark .triegmabot-logo__mark {
+  width: 72px;
+  height: 72px;
+}
+
+.triegmabot-logo__head {
+  fill: var(--bot-head);
+  stroke: var(--bot-ink);
+  stroke-width: 4;
+}
+
+.triegmabot-logo__face {
+  fill: var(--bot-face);
+  stroke: color-mix(in srgb, var(--bot-accent) 35%, var(--line));
+  stroke-width: 1.5;
+}
+
+.triegmabot-logo__ear-link,
+.triegmabot-logo__ant-stem {
+  stroke: var(--bot-ink);
+  fill: none;
+}
+
+.triegmabot-logo__ant-pulse {
+  fill: var(--bot-accent);
+}
+
+.triegmabot-logo__eye-white {
+  fill: #1a1f27;
+}
+
+.triegmabot-logo__pupil {
+  fill: var(--bot-accent);
+}
+
+.triegmabot-logo__ear,
+.triegmabot-logo__ant-node {
+  fill: #1a1f27;
+}
+
+html[data-resolved='dark'] .triegmabot-logo__head {
+  fill: #1c212b;
+  stroke: #e8eaed;
+}
+
+html[data-resolved='dark'] .triegmabot-logo__ear-link,
+html[data-resolved='dark'] .triegmabot-logo__ant-stem,
+html[data-resolved='dark'] .triegmabot-logo__mouth,
+html[data-resolved='dark'] .triegmabot-logo__wink {
+  stroke: #e8eaed;
+}
+
+html[data-resolved='dark'] .triegmabot-logo__mouth-dot {
+  fill: #e8eaed;
+}
+
+html[data-resolved='dark'] .triegmabot-logo__ear,
+html[data-resolved='dark'] .triegmabot-logo__ant-node {
+  fill: #e8eaed;
+}
+
+.triegmabot-logo__glint {
+  fill: var(--bot-glint);
+}
+
+.triegmabot-logo__mouth,
+.triegmabot-logo__wink {
+  stroke: var(--bot-ink);
+  fill: none;
+}
+
+.triegmabot-logo__mouth-dot {
+  fill: var(--bot-ink);
+}
+
+.triegmabot-logo__blush {
+  fill: var(--bot-blush);
+}
+
+.triegmabot-logo__think-dots circle {
+  fill: var(--bot-accent);
+}
+
+.triegmabot-logo__bubble {
+  position: absolute;
+  top: 0.15rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--ink);
+  font-family: var(--font, 'Figtree', system-ui, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.triegmabot-logo__bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: var(--bg-elev);
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.triegmabot-logo__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.triegmabot-logo--compact .triegmabot-logo__text {
+  align-items: flex-start;
+  gap: 0;
+}
+
+.triegmabot-logo__wordmark {
+  margin: 0;
+  font-family: var(--font-display, 'Syne', system-ui, sans-serif);
+  font-size: 1.55rem;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-indent: 0.2em;
+  color: var(--bot-ink);
+}
+
+.triegmabot-logo--compact .triegmabot-logo__wordmark {
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+}
+
+.triegmabot-logo__bot {
+  color: var(--bot-accent);
+  letter-spacing: 0.16em;
+}
+
+.triegmabot-logo__tagline {
+  margin: 0;
+  font-family: var(--font, 'Figtree', system-ui, sans-serif);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-weight: 550;
+}
+
+.triegmabot-logo--compact .triegmabot-logo__bubble,
+.triegmabot-logo--mark .triegmabot-logo__bubble {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.45rem;
+  top: -0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .triegmabot-logo * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

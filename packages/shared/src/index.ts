@@ -91,10 +91,25 @@ export type MicroserviceDef = {
   attachments?: MicroserviceAttachment[]
 }
 
+/** How microservices / code units connect inside an API node */
+export type InternalsEdgeKind = 'http' | 'grpc' | 'async' | 'sql' | 'cache' | 'calls' | 'depends'
+
+export type InternalsEdge = {
+  id: string
+  source: string
+  target: string
+  kind: InternalsEdgeKind
+  label?: string
+}
+
 export type NodeInternals = {
   /** User entered “Design your way” for this node */
   designed: boolean
   services: MicroserviceDef[]
+  /** Connections between microservices on the inner playground */
+  edges?: InternalsEdge[]
+  /** Canvas positions for microservice nodes */
+  positions?: Record<string, { x: number; y: number }>
 }
 
 export type ArchitectureNodeData = {
@@ -167,6 +182,8 @@ export type Workspace = {
   updatedAt: string
   isDemo?: boolean
   demoKey?: string
+  /** When bumped in client demos, localStorage demo boards refresh from definitions */
+  demoRevision?: number
   versions: WorkspaceVersion[]
   activeVersionId: string
   /** @deprecated migrated into versions[0].graph */

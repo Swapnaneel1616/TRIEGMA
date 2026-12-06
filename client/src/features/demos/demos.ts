@@ -3,7 +3,7 @@ import { attachDemoLld } from './demoLlds'
 import { buildGraph, I, type NodeSpec } from './graphKit'
 
 /** Bump when demo graphs / LLDs change so localStorage demos refresh */
-export const DEMO_REVISION = 4
+export const DEMO_REVISION = 5
 
 function demoGraph(demoKey: string, graph: ArchitectureGraph): ArchitectureGraph {
   return attachDemoLld(graph, demoKey)
@@ -23,14 +23,13 @@ export type DemoDefinition = {
 function localApi(name: string): ArchitectureGraph {
   return buildGraph(
     [
-      { id: 'client', label: 'Client', x: 40, y: 160, topic: 'frontend', mono: true },
+      { id: 'client', label: 'Client', x: 40, y: 160, topic: 'frontend' },
       {
         id: 'api',
         label: `${name} API`,
         x: 260,
         y: 160,
         icon: I.spring,
-        mono: true,
         topic: 'backend',
         badge: 'local',
       },
@@ -40,7 +39,6 @@ function localApi(name: string): ArchitectureGraph {
         x: 500,
         y: 160,
         icon: I.pg,
-        mono: true,
         topic: 'backend',
         badge: 'local',
       },
@@ -54,14 +52,13 @@ function localApi(name: string): ArchitectureGraph {
 
 function dockerStack(service: string, withCache = true, withQueue = false): ArchitectureGraph {
   const nodes: NodeSpec[] = [
-    { id: 'client', label: 'Client', x: 40, y: 180, topic: 'frontend', mono: true },
+    { id: 'client', label: 'Client', x: 40, y: 180, topic: 'frontend' },
     {
       id: 'proxy',
       label: 'Nginx',
       x: 220,
       y: 180,
       icon: I.nginx,
-      mono: true,
       topic: 'backend',
       badge: 'proxy',
     },
@@ -71,18 +68,16 @@ function dockerStack(service: string, withCache = true, withQueue = false): Arch
       x: 420,
       y: 180,
       icon: I.spring,
-      mono: true,
       topic: 'backend',
       badge: 'container',
     },
-    { id: 'db', label: 'Postgres', x: 640, y: 100, icon: I.pg, mono: true, topic: 'backend' },
+    { id: 'db', label: 'Postgres', x: 640, y: 100, icon: I.pg, topic: 'backend' },
     {
       id: 'docker',
       label: 'Docker Compose',
       x: 420,
       y: 340,
       icon: I.docker,
-      mono: true,
       topic: 'devops',
       badge: 'local-k8s-lite',
     },
@@ -100,7 +95,6 @@ function dockerStack(service: string, withCache = true, withQueue = false): Arch
       x: 640,
       y: 260,
       icon: I.redis,
-      mono: true,
       topic: 'backend',
     })
     edges.push({ from: 'api', to: 'cache', label: 'cache' })
@@ -112,7 +106,6 @@ function dockerStack(service: string, withCache = true, withQueue = false): Arch
       x: 640,
       y: 380,
       icon: I.kafka,
-      mono: true,
       topic: 'backend',
     })
     edges.push({ from: 'api', to: 'queue', label: 'async' })
@@ -125,18 +118,17 @@ function cloudWeb(
   extras: 'rides' | 'feed' | 'media' | 'chat' | 'shop' | 'notify' | 'api' = 'api',
 ): ArchitectureGraph {
   const nodes: NodeSpec[] = [
-    { id: 'client', label: 'Client', x: 40, y: 200, topic: 'frontend', mono: true },
+    { id: 'client', label: 'Client', x: 40, y: 200, topic: 'frontend' },
     { id: 'dns', label: 'Route 53', x: 200, y: 80, icon: I.awsCloud, topic: 'frontend' },
     { id: 'cdn', label: 'CloudFront', x: 200, y: 200, icon: I.cloudfront, topic: 'frontend' },
     { id: 'alb', label: 'ALB', x: 380, y: 200, icon: I.awsCloud, topic: 'backend', badge: 'L7' },
-    { id: 'api', label: service, x: 560, y: 200, icon: I.spring, mono: true, topic: 'backend' },
+    { id: 'api', label: service, x: 560, y: 200, icon: I.spring, topic: 'backend' },
     {
       id: 'cache',
       label: 'ElastiCache',
       x: 760,
       y: 80,
       icon: I.redis,
-      mono: true,
       topic: 'backend',
     },
     {
@@ -145,7 +137,6 @@ function cloudWeb(
       x: 760,
       y: 200,
       icon: I.pg,
-      mono: true,
       topic: 'backend',
       badge: 'Multi-AZ',
     },
@@ -155,7 +146,6 @@ function cloudWeb(
       x: 560,
       y: 360,
       icon: I.k8s,
-      mono: true,
       topic: 'devops',
     },
   ]
@@ -176,7 +166,6 @@ function cloudWeb(
       x: 760,
       y: 340,
       icon: I.kafka,
-      mono: true,
       topic: 'backend',
     })
     edges.push({ from: 'api', to: 'queue', label: 'async' })

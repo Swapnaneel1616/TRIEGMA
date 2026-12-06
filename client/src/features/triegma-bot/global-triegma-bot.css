@@ -1,0 +1,73 @@
+.global-triegma-bot {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+/* Anchored to measured navbar stack bottom */
+.global-triegma-bot__hang {
+  position: absolute;
+  top: var(--bot-nav-bottom, 56px);
+  right: clamp(6rem, 14vw, 10rem);
+  pointer-events: none;
+  transition: top 0.22s var(--ease, ease);
+}
+
+/* Board / Go-inside: sit further left so we clear Version / Exit controls */
+.global-triegma-bot--board .global-triegma-bot__hang {
+  right: clamp(11rem, 24vw, 18rem);
+}
+
+.global-triegma-bot__hang .board-bot-hang {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: 2;
+}
+
+.global-triegma-bot__hang .board-bot-hang__rope {
+  height: 32px;
+}
+
+.global-triegma-bot--open .global-triegma-bot__hang .board-bot-hang__rope {
+  height: 20px;
+}
+
+.global-triegma-bot__panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(380px, 100vw);
+  pointer-events: none;
+  transition: top 0.22s var(--ease, ease);
+}
+
+.global-triegma-bot--open .global-triegma-bot__panel {
+  pointer-events: auto;
+}
+
+.global-triegma-bot__panel .bot-chat {
+  height: 100%;
+  max-height: 100svh;
+  pointer-events: auto;
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 900px) {
+  .global-triegma-bot--board .global-triegma-bot__hang {
+    right: clamp(7rem, 28vw, 12rem);
+  }
+}
+
+@media (max-width: 720px) {
+  .global-triegma-bot__hang,
+  .global-triegma-bot--board .global-triegma-bot__hang {
+    right: clamp(4.5rem, 18vw, 7rem);
+  }
+
+  .global-triegma-bot__panel {
+    width: min(100vw, 100%);
+  }
+}

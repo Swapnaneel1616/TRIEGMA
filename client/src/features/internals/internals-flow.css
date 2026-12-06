@@ -212,9 +212,9 @@
 
 /* Microservice nodes */
 .ms-flow-node {
-  width: 200px;
-  padding: 0.75rem 0.8rem;
-  border-radius: 14px;
+  width: 176px;
+  padding: 0.45rem 0.55rem 0.5rem;
+  border-radius: 12px;
   border: 1px solid var(--line-strong);
   background: var(--node-bg);
   box-shadow: var(--shadow-sm);
@@ -237,12 +237,12 @@
 .ms-flow-node__head {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  margin-bottom: 0.45rem;
+  gap: 0.08rem;
+  margin-bottom: 0.3rem;
 }
 
 .ms-flow-node__kind {
-  font-size: 0.58rem;
+  font-size: 0.52rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mist);
@@ -250,23 +250,43 @@
 }
 
 .ms-flow-node__head strong {
-  font-size: 0.92rem;
+  font-size: 0.82rem;
+  line-height: 1.2;
 }
 
 .ms-flow-node__stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
+  gap: 0.18rem;
+  margin-bottom: 0.35rem;
 }
 
 .ms-flow-node__stats span {
-  font-size: 0.62rem;
-  padding: 0.12rem 0.35rem;
+  font-size: 0.56rem;
+  padding: 0.08rem 0.28rem;
   border-radius: 999px;
   border: 1px solid var(--line);
   color: var(--slate);
   background: var(--bg-muted);
+}
+
+.ms-flow-node__engine--postgres {
+  color: #336791 !important;
+  border-color: color-mix(in srgb, #336791 40%, var(--line)) !important;
+  background: color-mix(in srgb, #336791 12%, var(--bg-muted)) !important;
+}
+
+.ms-flow-node__engine--mysql {
+  color: #00758f !important;
+  border-color: color-mix(in srgb, #00758f 40%, var(--line)) !important;
+  background: color-mix(in srgb, #00758f 12%, var(--bg-muted)) !important;
+}
+
+.ms-flow-node__engine--mongo,
+.ms-flow-node__engine--mongodb {
+  color: #00684a !important;
+  border-color: color-mix(in srgb, #00684a 40%, var(--line)) !important;
+  background: color-mix(in srgb, #00684a 12%, var(--bg-muted)) !important;
 }
 
 .ms-flow-node__open {
@@ -274,20 +294,20 @@
   border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
   background: var(--accent-soft);
   color: var(--accent);
-  border-radius: 8px;
+  border-radius: 7px;
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  padding: 0.35rem;
+  padding: 0.28rem;
   cursor: pointer;
 }
 
 .ms-flow-node__handle,
 .code-flow-node__handle {
-  width: 8px !important;
-  height: 8px !important;
+  width: 7px !important;
+  height: 7px !important;
   background: var(--accent) !important;
-  border: 2px solid var(--bg-elev) !important;
+  border: 1.5px solid var(--bg-elev) !important;
 }
 
 /* Codebase units */

@@ -274,7 +274,7 @@ export function BoardPage() {
           } as CSSProperties
         }
       >
-        <header className="board-page__top">
+        <header className="board-page__top" data-app-nav>
           <div className="board-page__top-left">
             <Link to="/workspaces" className="board-page__crumb">
               ← Workspaces

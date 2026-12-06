@@ -22,9 +22,14 @@ export type CodeNodeData = {
 function MsServiceFlowNodeComponent({ data, selected }: NodeProps) {
   const d = data as unknown as MsNodeData
   const { openCodebase } = useInternalsFlow()
+  const engine = (d.dbEngine ?? '').toLowerCase()
   return (
     <div className={`ms-flow-node${selected ? ' ms-flow-node--selected' : ''}`}>
-      <Handle type="target" position={Position.Left} className="ms-flow-node__handle" />
+      <Handle id="t-left" type="target" position={Position.Left} className="ms-flow-node__handle" />
+      <Handle id="t-top" type="target" position={Position.Top} className="ms-flow-node__handle" />
+      <Handle id="t-right" type="target" position={Position.Right} className="ms-flow-node__handle" />
+      <Handle id="t-bottom" type="target" position={Position.Bottom} className="ms-flow-node__handle" />
+
       <div className="ms-flow-node__head">
         <span className="ms-flow-node__kind">microservice</span>
         <strong>{d.name || 'Untitled'}</strong>
@@ -34,7 +39,9 @@ function MsServiceFlowNodeComponent({ data, selected }: NodeProps) {
         <span>{d.folderCount} dir</span>
         <span>{d.fileCount} file</span>
         {d.attachmentCount > 0 ? <span>{d.attachmentCount} attach</span> : null}
-        {d.dbEngine ? <span>{d.dbEngine}</span> : null}
+        {d.dbEngine ? (
+          <span className={`ms-flow-node__engine ms-flow-node__engine--${engine}`}>{d.dbEngine}</span>
+        ) : null}
       </div>
       <button
         type="button"
@@ -46,7 +53,11 @@ function MsServiceFlowNodeComponent({ data, selected }: NodeProps) {
       >
         Open codebase →
       </button>
-      <Handle type="source" position={Position.Right} className="ms-flow-node__handle" />
+
+      <Handle id="s-left" type="source" position={Position.Left} className="ms-flow-node__handle" />
+      <Handle id="s-top" type="source" position={Position.Top} className="ms-flow-node__handle" />
+      <Handle id="s-right" type="source" position={Position.Right} className="ms-flow-node__handle" />
+      <Handle id="s-bottom" type="source" position={Position.Bottom} className="ms-flow-node__handle" />
     </div>
   )
 }

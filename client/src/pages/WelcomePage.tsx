@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { TriegmaLogo } from '@/components/triegma-logo/TriegmaLogo'
+import { TriegmaBotLogo } from '@/components/triegma-bot-logo/TriegmaBotLogo'
 import { HangingIcons } from '@/components/hanging-icons/HangingIcons'
 import { Button } from '@/components/ui/Button'
 import { DEMO_DEFINITIONS } from '@/features/demos/demos'
@@ -21,7 +22,7 @@ export function WelcomePage() {
 
   return (
     <main className="home">
-      <header className="home__nav">
+      <header className="home__nav" data-app-nav>
         <TriegmaLogo variant="compact" loop={false} />
         <div className="home__nav-actions">
           <ThemeToggle />
@@ -89,6 +90,14 @@ export function WelcomePage() {
         </div>
 
         <p className="home-hero__foot">v1 · No account required</p>
+      </section>
+
+      {/* TriegmaBot mark — logo reveal */}
+      <section className="home-section home-section--bot" id="triegmabot">
+        <div className="home-section__inner home-section__inner--bot">
+          <TriegmaBotLogo variant="full" loop interactive />
+          <p className="home-bot-note">Hover · poke · it looks at you</p>
+        </div>
       </section>
 
       {/* 2 — Opening product reel (visual first) */}

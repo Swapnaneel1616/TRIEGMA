@@ -29,7 +29,7 @@ export function WorkspacesPage() {
   return (
     <main className="workspaces-page">
       <div className="workspaces-page__glow" />
-      <header className="workspaces-page__top">
+      <header className="workspaces-page__top" data-app-nav>
         <Link to="/" className="workspaces-page__brand">
           <TriegmaLogo variant="compact" loop={false} />
         </Link>

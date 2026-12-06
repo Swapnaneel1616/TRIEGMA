@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
+import { GlobalTriegmaBot } from '@/features/triegma-bot/GlobalTriegmaBot'
+import { TriegmaBotProvider } from '@/features/triegma-bot/TriegmaBotContext'
 import { WelcomePage } from '@/pages/WelcomePage'
 import { WorkspacesPage } from '@/pages/WorkspacesPage'
 import { BoardPage } from '@/pages/BoardPage'
@@ -29,5 +31,10 @@ function AnimatedRoutes() {
 }
 
 export default function App() {
-  return <AnimatedRoutes />
+  return (
+    <TriegmaBotProvider>
+      <AnimatedRoutes />
+      <GlobalTriegmaBot />
+    </TriegmaBotProvider>
+  )
 }

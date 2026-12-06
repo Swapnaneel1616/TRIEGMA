@@ -30,7 +30,7 @@ class StudioErrorBoundary extends Component<
     if (this.state.error) {
       return (
         <div className="internals-studio internals-studio--error">
-          <header className="internals-studio__top">
+          <header className="internals-studio__top" data-app-nav>
             <strong>Couldn’t open inside view</strong>
             <Button size="sm" onClick={this.props.onExit}>
               Back to board
@@ -57,7 +57,7 @@ export function InternalsStudio({ nodeLabel, data, onChange, onExit }: Props) {
         exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96, y: 16 }}
         transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
       >
-        <header className="internals-studio__top">
+        <header className="internals-studio__top" data-app-nav>
           <div className="internals-studio__crumbs">
             <button type="button" className="internals-studio__back" onClick={onExit}>
               ← Board

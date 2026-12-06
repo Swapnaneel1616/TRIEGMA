@@ -30,6 +30,7 @@ import { buildCodebaseGraph, serviceStats } from './codebaseLayout'
 import { EDGE_KIND_OPTIONS } from './edgeStyles'
 import { InternalsFlowProvider } from './InternalsFlowContext'
 import { internalsNodeTypes, type MsNodeData } from './flowNodes'
+import { MS_STEP_X, MS_STEP_Y, pickHandles } from './serviceLayout'
 import './internals-flow.css'
 
 const edgeTypes = { internals: AnimatedInternalsEdge }
@@ -71,15 +72,23 @@ function buildServiceNodes(internals: NodeInternals): Node[] {
 }
 
 function buildServiceEdges(internals: NodeInternals): Edge[] {
-  return (internals.edges ?? []).map((e) => ({
-    id: e.id,
-    source: e.source,
-    target: e.target,
-    type: 'internals',
-    label: e.label ?? e.kind,
-    data: { kind: e.kind },
-    markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18 },
-  }))
+  const pos = internals.positions ?? {}
+  return (internals.edges ?? []).map((e) => {
+    const sourcePos = pos[e.source] ?? { x: 0, y: 0 }
+    const targetPos = pos[e.target] ?? { x: 280, y: 0 }
+    const handles = pickHandles(sourcePos, targetPos, e.kind)
+    return {
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      type: 'internals',
+      label: e.label ?? e.kind,
+      data: { kind: e.kind },
+      sourceHandle: handles.sourceHandle,
+      targetHandle: handles.targetHandle,
+      markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18 },
+    }
+  })
 }
 
 function InternalsFlowCanvas({ data, onChange }: Props) {
@@ -185,6 +194,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
         kind: edgeKind,
         label: edgeKind,
       }
+      // Clear stale positions for the pair so handles recompute from layout coords
       setInternals({
         ...internals,
         edges: [...(internals.edges ?? []), edge],
@@ -215,8 +225,8 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
     const positions = {
       ...(internals.positions ?? {}),
       [service.id]: {
-        x: 100 + internals.services.length * 48,
-        y: 100 + (internals.services.length % 3) * 40,
+        x: 48 + (internals.services.length % 4) * MS_STEP_X,
+        y: 72 + Math.floor(internals.services.length / 4) * MS_STEP_Y,
       },
     }
     setInternals({
@@ -254,7 +264,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
     })
     const positions: Record<string, { x: number; y: number }> = {}
     const services = created.map(({ s, i }) => {
-      positions[s.id] = { x: 60 + i * 250, y: 120 }
+      positions[s.id] = { x: 48 + i * MS_STEP_X, y: 72 }
       return s
     })
     const edges: InternalsEdge[] = [
@@ -269,8 +279,8 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
         id: crypto.randomUUID(),
         source: services[1].id,
         target: services[2].id,
-        kind: 'async',
-        label: 'async',
+        kind: 'http',
+        label: 'http',
       },
     ]
     setInternals({ designed: true, services, edges, positions })

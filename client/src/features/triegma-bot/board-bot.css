@@ -1,0 +1,178 @@
+/* Hangs into the canvas from under the board navbar — inset so greetings stay on-screen */
+.board-bot-hang {
+  position: absolute;
+  top: 0;
+  right: clamp(5.5rem, 12vw, 9rem);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  width: 72px;
+  padding-top: 2px;
+}
+
+.board-bot-hang__rope {
+  width: 2px;
+  height: 42px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--mist) 35%, transparent),
+    color-mix(in srgb, var(--slate) 80%, transparent)
+  );
+  pointer-events: none;
+}
+
+.board-bot-hang__sway {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+}
+
+/* Greet hangs to the LEFT of the antenna so it never clips the viewport */
+.board-bot-hang__greet {
+  position: absolute;
+  top: 0;
+  right: calc(100% - 6px);
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 2;
+  max-width: min(160px, 40vw);
+}
+
+.board-bot-hang__greet-string {
+  width: 20px;
+  height: 16px;
+  margin-right: 4px;
+  border-right: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-bottom-right-radius: 12px;
+  border-left: none;
+  border-bottom-left-radius: 0;
+  transform: translateY(2px);
+}
+
+.board-bot-hang__greet-pill {
+  margin-top: -2px;
+  margin-right: 0;
+  padding: 0.32rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: var(--bg-elev);
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.board-bot-hang__btn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 18px;
+  outline: none;
+}
+
+.board-bot-hang__btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.board-bot-hang__btn:hover .board-bot-hang__svg {
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.14));
+}
+
+.board-bot-hang--open .board-bot-hang__rope {
+  height: 28px;
+}
+
+.board-bot-hang__svg {
+  width: 56px;
+  height: 56px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.1));
+  transition: filter 0.15s var(--ease);
+}
+
+.board-bot-hang__head {
+  fill: var(--bg-elev);
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.board-bot-hang__face {
+  fill: color-mix(in srgb, var(--bg-elev) 70%, var(--accent-soft));
+  stroke: color-mix(in srgb, var(--accent) 30%, var(--line));
+  stroke-width: 1.5;
+}
+
+.board-bot-hang__fill {
+  fill: var(--ink);
+}
+
+.board-bot-hang__stroke {
+  stroke: var(--ink);
+  fill: none;
+}
+
+.board-bot-hang__eye {
+  fill: #1a1f27;
+}
+
+.board-bot-hang__pupil {
+  fill: var(--accent);
+}
+
+.board-bot-hang__pulse {
+  fill: var(--accent);
+}
+
+.board-bot-hang__glint {
+  fill: #f4f8fc;
+}
+
+html[data-resolved='dark'] .board-bot-hang__head {
+  fill: #1c212b;
+  stroke: #e8eaed;
+}
+
+html[data-resolved='dark'] .board-bot-hang__fill {
+  fill: #e8eaed;
+}
+
+html[data-resolved='dark'] .board-bot-hang__stroke {
+  stroke: #e8eaed;
+}
+
+@media (max-width: 720px) {
+  .board-bot-hang {
+    right: clamp(4rem, 18vw, 6rem);
+  }
+
+  .board-bot-hang__rope {
+    height: 36px;
+  }
+
+  .board-bot-hang__greet-pill {
+    font-size: 0.66rem;
+    padding: 0.24rem 0.48rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-bot-hang__sway,
+  .board-bot-hang__svg {
+    animation: none !important;
+  }
+}

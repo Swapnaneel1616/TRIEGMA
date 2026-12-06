@@ -187,6 +187,28 @@
   background: linear-gradient(180deg, var(--bg-muted) 0%, var(--bg) 100%);
 }
 
+.home-section--bot {
+  padding: 3.5rem 1.5rem;
+  background:
+    radial-gradient(ellipse 55% 70% at 50% 40%, var(--accent-soft), transparent 65%),
+    var(--bg);
+}
+
+.home-section__inner--bot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+
+.home-bot-note {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--mist);
+}
+
 .home-section--reel {
   background: var(--bg-elev);
   padding-top: 3.25rem;

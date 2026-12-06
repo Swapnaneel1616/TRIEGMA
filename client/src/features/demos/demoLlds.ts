@@ -6,6 +6,10 @@ import type {
   NodeInternals,
 } from '@triegma/shared'
 import { createAttachment, createTreeItem, newId } from '@/features/node-config/microserviceHelpers'
+import {
+  layoutServicePositions,
+  toInternalsEdges,
+} from '@/features/internals/serviceLayout'
 
 function springService(
   name: string,
@@ -57,18 +61,17 @@ function layoutServices(
   services: MicroserviceDef[],
   edgePairs: Array<{ from: number; to: number; kind: InternalsEdge['kind'] }>,
 ): NodeInternals {
+  const coords = layoutServicePositions(services.length, edgePairs)
   const positions: Record<string, { x: number; y: number }> = {}
   services.forEach((s, i) => {
-    positions[s.id] = { x: 40 + (i % 3) * 240, y: 80 + Math.floor(i / 3) * 170 }
+    positions[s.id] = coords[i]
   })
-  const edges: InternalsEdge[] = edgePairs.map((p) => ({
-    id: newId(),
-    source: services[p.from].id,
-    target: services[p.to].id,
-    kind: p.kind,
-    label: p.kind,
-  }))
-  return { designed: true, services, edges, positions }
+  return {
+    designed: true,
+    services,
+    edges: toInternalsEdges(services, edgePairs, newId),
+    positions,
+  }
 }
 
 /** Pre-built LLDs keyed by demo key — attached to the API node when seeding demos */

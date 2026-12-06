@@ -7,6 +7,7 @@ import {
 } from '@xyflow/react'
 import type { InternalsEdgeKind } from '@triegma/shared'
 import { edgeVisual } from './edgeStyles'
+import { edgePathOffset } from './serviceLayout'
 import { useTheme } from '@/features/theme/ThemeProvider'
 import './internals-flow.css'
 
@@ -14,19 +15,22 @@ export type InternalsEdgeData = {
   kind?: InternalsEdgeKind
 }
 
-function edgePathFor(props: {
-  sourceX: number
-  sourceY: number
-  targetX: number
-  targetY: number
-  sourcePosition: EdgeProps['sourcePosition']
-  targetPosition: EdgeProps['targetPosition']
-}) {
+function edgePathFor(
+  props: {
+    sourceX: number
+    sourceY: number
+    targetX: number
+    targetY: number
+    sourcePosition: EdgeProps['sourcePosition']
+    targetPosition: EdgeProps['targetPosition']
+  },
+  offset: number,
+) {
   try {
     return getSmoothStepPath({
       ...props,
-      borderRadius: 14,
-      offset: 14,
+      borderRadius: 16,
+      offset,
     })
   } catch {
     return getBezierPath(props)
@@ -49,14 +53,17 @@ export function AnimatedInternalsEdge({
   const { resolved } = useTheme()
   const kind = ((data as InternalsEdgeData | undefined)?.kind ?? 'http') as InternalsEdgeKind
   const visual = edgeVisual(kind, resolved === 'dark')
-  const [edgePath, labelX, labelY] = edgePathFor({
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-    sourcePosition,
-    targetPosition,
-  })
+  const [edgePath, labelX, labelY] = edgePathFor(
+    {
+      sourceX,
+      sourceY,
+      targetX,
+      targetY,
+      sourcePosition,
+      targetPosition,
+    },
+    edgePathOffset(kind),
+  )
 
   const displayLabel =
     typeof label === 'string' && label
