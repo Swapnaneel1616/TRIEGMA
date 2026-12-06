@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-05T07:22:52.964Z",
+  "totalUnique": 3977,
+  "train": 3605,
+  "val": 372,
+  "skippedInvalid": 0,
+  "bySource": {
+    "repair": 3494,
+    "evolve_gold": 180,
+    "partial_repair": 303
+  },
+  "byMode": {
+    "critique": 1949,
+    "evolve": 2028
+  },
+  "byDemo": {
+    "twitter-feed": 494,
+    "notifications": 494,
+    "pastebin": 427,
+    "public-api": 360,
+    "whatsapp": 494,
+    "uber-clone": 494,
+    "ecommerce": 427,
+    "netflix": 427,
+    "url-shortener": 360
+  },
+  "byToTier": {
+    "cloud": 2827,
+    "dockerized": 1150
+  },
+  "avgPatches": 6.32,
+  "paths": {
+    "train": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\train.jsonl",
+    "val": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\val.jsonl"
+  }
+}

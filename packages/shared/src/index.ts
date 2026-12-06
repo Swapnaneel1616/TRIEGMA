@@ -183,3 +183,112 @@ export function getActiveVersion(workspace: Workspace): WorkspaceVersion | undef
     workspace.versions[0]
   )
 }
+
+/** Incremental canvas edits — prefer these over full graph rewrites */
+export type GraphPatch =
+  | { op: 'add_node'; node: ArchitectureNode }
+  | { op: 'remove_node'; nodeId: string }
+  | {
+      op: 'update_node'
+      nodeId: string
+      data?: Partial<ArchitectureNodeData>
+      position?: { x: number; y: number }
+    }
+  | { op: 'add_edge'; edge: ArchitectureEdge }
+  | { op: 'remove_edge'; edgeId: string }
+  | {
+      op: 'update_edge'
+      edgeId: string
+      label?: string
+      data?: { kind?: EdgeKind }
+    }
+  | { op: 'set_internals'; nodeId: string; internals: NodeInternals }
+  | { op: 'add_microservice'; nodeId: string; service: MicroserviceDef }
+  | {
+      op: 'update_microservice'
+      nodeId: string
+      serviceId: string
+      service: Partial<MicroserviceDef>
+    }
+
+export type AgentMode = 'interview' | 'critique' | 'evolve' | 'design_internals'
+
+export type GraphDigestNode = {
+  id: string
+  label: string
+  topic?: NodeTopic
+  catalogId: string
+  badge?: string
+  hasInternals: boolean
+}
+
+export type GraphDigestEdge = {
+  id: string
+  source: string
+  target: string
+  kind: string
+}
+
+export type GraphDigest = {
+  tierGuess: 'local' | 'dockerized' | 'cloud' | 'unspecified'
+  nodes: GraphDigestNode[]
+  edges: GraphDigestEdge[]
+  stats: {
+    nodeCount: number
+    edgeCount: number
+    cacheCount: number
+    queueCount: number
+    dbCount: number
+    apiCount: number
+  }
+  warnings: string[]
+}
+
+export type ArchitectTradeoff = {
+  chose: string
+  rejected: string
+  why: string
+}
+
+export type ArchitectProposal = {
+  proposalId: string
+  summary: string
+  rationale: string[]
+  tradeoffs: ArchitectTradeoff[]
+  patches: GraphPatch[]
+  newVersionSuggestion?: {
+    name: string
+    description: string
+    basedOnVersionId: string
+  }
+  risksCalledOut: string[]
+  alignmentToBrief: string[]
+}
+
+/** One supervised example for Architect fine-tuning (JSONL row) */
+export type ArchitectTrainExample = {
+  id: string
+  mode: AgentMode
+  demoKey: string
+  fromTier: 'local' | 'dockerized' | 'cloud' | 'broken'
+  toTier: 'local' | 'dockerized' | 'cloud'
+  brief: {
+    problemStatement: string
+    functionalRequirements: string[]
+    nonFunctionalRequirements: string[]
+    constraints: string[]
+    targetTier: 'local' | 'dockerized' | 'cloud'
+    evolveFrom?: 'local' | 'dockerized'
+    evolveTo?: 'dockerized' | 'cloud'
+    assumptions: string[]
+  }
+  digest: GraphDigest
+  /** Compact graph snapshot the model sees (not full React Flow dump) */
+  inputGraph: ArchitectureGraph
+  proposal: ArchitectProposal
+  meta: {
+    source: 'evolve_gold' | 'repair' | 'partial_repair'
+    removedNodeIds?: string[]
+    paraphraseIndex?: number
+  }
+}
