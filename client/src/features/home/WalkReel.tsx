@@ -1,12 +1,13 @@
 import './walk-reel.css'
 
-type ReelKind = 'board' | 'versions' | 'inside' | 'palette'
+type ReelKind = 'board' | 'versions' | 'inside' | 'palette' | 'bot'
 
 const REEL_LABEL: Record<ReelKind, string> = {
   board: 'Board · live edges',
   versions: 'Versions · Local → Cloud',
   inside: 'Inside · microservice LLD',
   palette: 'Node · tradeoffs',
+  bot: 'TriegmaBot · coach hang',
 }
 
 export function WalkReel({ kind }: { kind: ReelKind }) {
@@ -25,6 +26,7 @@ export function WalkReel({ kind }: { kind: ReelKind }) {
         {kind === 'versions' ? <VersionsReel /> : null}
         {kind === 'inside' ? <InsideReel /> : null}
         {kind === 'palette' ? <PaletteReel /> : null}
+        {kind === 'bot' ? <BotReel /> : null}
       </div>
 
       <div className="walk-reel__caption">
@@ -157,6 +159,52 @@ function PaletteReel() {
           <span>Azure</span>
         </div>
       </aside>
+    </div>
+  )
+}
+
+function BotReel() {
+  return (
+    <div className="walk-reel__bot">
+      <div className="walk-reel__bot-rope" />
+      <div className="walk-reel__bot-greet">Ask away</div>
+      <svg className="walk-reel__bot-svg" viewBox="0 0 140 140" fill="none" aria-hidden>
+        <g className="walk-reel__bot-ant">
+          <path d="M70 42 V18" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="70" cy="12" r="8" fill="currentColor" />
+          <circle cx="70" cy="12" r="3.2" className="walk-reel__bot-pulse" />
+        </g>
+        <circle cx="28" cy="72" r="7" fill="currentColor" />
+        <circle cx="112" cy="72" r="7" fill="currentColor" />
+        <path d="M35 72 H42" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M98 72 H105" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+        <rect
+          x="38"
+          y="40"
+          width="64"
+          height="72"
+          rx="22"
+          fill="var(--bg-elev, #fff)"
+          stroke="currentColor"
+          strokeWidth="4"
+        />
+        <rect
+          x="46"
+          y="52"
+          width="48"
+          height="40"
+          rx="12"
+          fill="color-mix(in srgb, var(--bg-elev, #fff) 70%, var(--accent-soft, #dce8f5))"
+          stroke="color-mix(in srgb, var(--accent, #3b6ea5) 30%, #ccc)"
+          strokeWidth="1.5"
+        />
+        <ellipse cx="58" cy="70" rx="6.5" ry="6.5" fill="#1a1f27" />
+        <ellipse className="walk-reel__bot-blink" cx="82" cy="70" rx="6.5" ry="6.5" fill="#1a1f27" />
+        <circle cx="58" cy="70" r="2.8" fill="var(--accent, #3b6ea5)" />
+        <circle className="walk-reel__bot-pupil" cx="82" cy="70" r="2.8" fill="var(--accent, #3b6ea5)" />
+        <path d="M60 84 Q70 89 80 84" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+      <p className="walk-reel__bot-caption">Hangs from the navbar · poke to chat</p>
     </div>
   )
 }

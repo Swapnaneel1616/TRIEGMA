@@ -20,24 +20,12 @@ export function GlobalTriegmaBot() {
     document.documentElement.style.setProperty('--bot-nav-bottom', `${navBottom}px`)
   }, [navBottom])
 
-  // No hanging bot on the landing page (story lives in walkthrough reels)
-  if (onHome) {
-    if (!open) return null
-    // If chat was open and user navigates home, allow closing via panel only
-    return (
-      <div className="global-triegma-bot global-triegma-bot--open">
-        <div className="global-triegma-bot__panel" style={{ top: navBottom }}>
-          <TriegmaBotChat
-            open={open}
-            onClose={closeChat}
-            intro={scene.intro}
-            starters={scene.starters}
-            sceneKey="/"
-          />
-        </div>
-      </div>
-    )
-  }
+  // Landing: no hang / chat — TriegmaBot is introduced in the walkthrough reel
+  useEffect(() => {
+    if (onHome && open) closeChat()
+  }, [onHome, open, closeChat])
+
+  if (onHome) return null
 
   return (
     <div

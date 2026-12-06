@@ -9,7 +9,7 @@ export type WalkSection = {
   title: string
   line: string
   /** Which animated reel to show */
-  reel: 'board' | 'versions' | 'inside' | 'palette'
+  reel: 'board' | 'versions' | 'inside' | 'palette' | 'bot'
   /** Visual on left (true) or right */
   visualFirst?: boolean
 }
@@ -47,6 +47,14 @@ export const WALK_SECTIONS: WalkSection[] = [
     line: 'Redis, ALB, DBs — when to use them, and cloud alternatives, beside the node.',
     reel: 'palette',
     visualFirst: false,
+  },
+  {
+    id: 'coach',
+    kicker: 'Coach',
+    title: 'TriegmaBot hangs with you',
+    line: 'From workspaces to Go inside — poke the hanging coach for tips. Real AI coaching comes next.',
+    reel: 'bot',
+    visualFirst: true,
   },
 ]
 

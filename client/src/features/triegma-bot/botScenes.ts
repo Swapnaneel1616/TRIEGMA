@@ -8,10 +8,10 @@ export type BotScene = {
 export function botSceneForPath(pathname: string): BotScene {
   if (pathname.startsWith('/board')) {
     return {
-      greets: ['Nice board', 'Go inside?', 'Ask a tip', 'Versions →'],
+      greets: ['Need a tip?', 'LLD check', 'Ask away', 'Nice graph'],
       intro:
-        "You're on a board. Ask about edges, versions, or Go inside — AI coaching lands soon.",
-      starters: ['What should I add next?', 'Local vs Cloud?', 'Go inside an API?'],
+        "You're designing inside Triegma. Ask about microservices, edges, or versions — AI coaching lands soon.",
+      starters: ['What should I add next?', 'Local vs Cloud?', 'Open codebase tips'],
     }
   }
 
