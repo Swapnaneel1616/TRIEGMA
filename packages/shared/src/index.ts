@@ -92,7 +92,20 @@ export type MicroserviceDef = {
 }
 
 /** How microservices / code units connect inside an API node */
-export type InternalsEdgeKind = 'http' | 'grpc' | 'async' | 'sql' | 'cache' | 'calls' | 'depends'
+export type InternalsEdgeKind =
+  | 'http'
+  | 'grpc'
+  | 'async'
+  | 'sql'
+  | 'cache'
+  | 'calls'
+  | 'depends'
+  /** Codebase structure: package containment */
+  | 'contains'
+  /** Codebase structure: root owns a class */
+  | 'owns'
+  /** Codebase structure: folder → source file */
+  | 'file'
 
 export type InternalsEdge = {
   id: string

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -7,7 +7,7 @@ import {
   type EdgeProps,
 } from '@xyflow/react'
 import type { InternalsEdgeKind } from '@triegma/shared'
-import { EDGE_KIND_OPTIONS, edgeVisual } from './edgeStyles'
+import { EDGE_KIND_OPTIONS, edgeVisual, optionsForEdgeContext } from './edgeStyles'
 import { edgePathOffset } from './serviceLayout'
 import { useInternalsFlow } from './InternalsFlowContext'
 import { useTheme } from '@/features/theme/ThemeProvider'
@@ -15,8 +15,12 @@ import './internals-flow.css'
 
 export type InternalsEdgeData = {
   kind?: InternalsEdgeKind
-  /** Service↔service edges can change kind by clicking the label */
+  /** Click label to change kind */
   editable?: boolean
+  /** Restrict picker options */
+  allowedKinds?: InternalsEdgeKind[]
+  /** Which option set to prefer */
+  context?: 'service' | 'codebase'
 }
 
 function edgePathFor(
@@ -62,6 +66,13 @@ export function AnimatedInternalsEdge({
   const visual = edgeVisual(kind, resolved === 'dark')
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+
+  const menuOptions = useMemo(
+    () =>
+      optionsForEdgeContext(edgeData?.context ?? 'service', edgeData?.allowedKinds) ||
+      EDGE_KIND_OPTIONS,
+    [edgeData?.allowedKinds, edgeData?.context],
+  )
 
   const [edgePath, labelX, labelY] = edgePathFor(
     {
@@ -130,7 +141,7 @@ export function AnimatedInternalsEdge({
               type="button"
               className={`internals-edge__label internals-edge__label--${kind} internals-edge__label--btn`}
               style={{ borderColor: visual.stroke, color: visual.stroke }}
-              title="Change how these services communicate"
+              title="Change edge style"
               aria-expanded={open}
               onClick={(e) => {
                 e.stopPropagation()
@@ -150,7 +161,7 @@ export function AnimatedInternalsEdge({
 
           {editable && open ? (
             <div className="internals-edge__menu" role="listbox" aria-label="Edge style">
-              {EDGE_KIND_OPTIONS.map((o) => (
+              {menuOptions.map((o) => (
                 <button
                   key={o.kind}
                   type="button"

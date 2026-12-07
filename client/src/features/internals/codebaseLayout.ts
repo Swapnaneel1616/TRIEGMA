@@ -66,7 +66,7 @@ export function buildCodebaseGraph(service: MicroserviceDef): {
       target: id,
       type: 'internals',
       label: 'owns',
-      data: { kind: 'depends' },
+      data: { kind: 'owns', editable: true },
     })
     classX += 150
   })
@@ -92,6 +92,7 @@ export function buildCodebaseGraph(service: MicroserviceDef): {
       label: a.kind === 'redis' || a.kind === 'cache' ? 'cache' : 'wires',
       data: {
         kind: a.kind === 'redis' || a.kind === 'cache' ? 'cache' : 'calls',
+        editable: true,
       },
     })
     attachX += 160
@@ -126,7 +127,10 @@ export function buildCodebaseGraph(service: MicroserviceDef): {
         target: id,
         type: 'internals',
         label: item.type === 'folder' ? 'contains' : 'file',
-        data: { kind: item.type === 'folder' ? 'depends' : 'calls' },
+        data: {
+          kind: item.type === 'folder' ? 'contains' : 'file',
+          editable: true,
+        },
       })
 
       if (item.type === 'file' && item.attachments?.length) {
@@ -150,6 +154,7 @@ export function buildCodebaseGraph(service: MicroserviceDef): {
             label: a.kind,
             data: {
               kind: a.kind === 'redis' || a.kind === 'cache' ? 'cache' : 'async',
+              editable: true,
             },
           })
         })

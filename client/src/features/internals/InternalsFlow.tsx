@@ -29,8 +29,9 @@ import { useTheme } from '@/features/theme/ThemeProvider'
 import { AnimatedInternalsEdge } from './AnimatedInternalsEdge'
 import { CodePalette } from './CodePalette'
 import { buildCodebaseGraph, serviceStats } from './codebaseLayout'
-import { EDGE_KIND_OPTIONS } from './edgeStyles'
+import { CODEBASE_EDGE_OPTIONS, SERVICE_EDGE_OPTIONS } from './edgeStyles'
 import { InternalsFlowProvider } from './InternalsFlowContext'
+import { resolveConnectEdge } from './inferEdge'
 import { internalsNodeTypes, type MsNodeData } from './flowNodes'
 import { MS_STEP_X, MS_STEP_Y, pickHandles } from './serviceLayout'
 import { placeUnitOnService, type StagedCodeUnit } from './treeOps'
@@ -86,7 +87,12 @@ function buildServiceEdges(internals: NodeInternals): Edge[] {
       target: e.target,
       type: 'internals',
       label: e.label ?? e.kind,
-      data: { kind: e.kind, editable: true },
+      data: {
+        kind: e.kind,
+        editable: true,
+        context: 'service',
+        allowedKinds: ['http', 'grpc', 'async', 'sql', 'cache', 'calls', 'depends'],
+      },
       sourceHandle: handles.sourceHandle,
       targetHandle: handles.targetHandle,
       markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18 },
@@ -97,12 +103,14 @@ function buildServiceEdges(internals: NodeInternals): Edge[] {
 function InternalsFlowCanvas({ data, onChange }: Props) {
   const { resolved } = useTheme()
   const internals = readInternals(data)
-  const [edgeKind, setEdgeKind] = useState<InternalsEdgeKind>('http')
+  const [serviceEdgeKind, setServiceEdgeKind] = useState<InternalsEdgeKind>('http')
+  const [codeEdgeKind, setCodeEdgeKind] = useState<InternalsEdgeKind>('calls')
   const [codeServiceId, setCodeServiceId] = useState<string | null>(null)
   const [draftName, setDraftName] = useState('')
   const [showEditor, setShowEditor] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null)
   const draggingRef = useRef(false)
+  const nodesRef = useRef<Node[]>([])
 
   const setInternals = useCallback(
     (next: NodeInternals) => {
@@ -120,14 +128,32 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
     setPendingDelete({ id: serviceId, name })
   }, [])
 
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>(buildServiceNodes(internals))
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(buildServiceEdges(internals))
+  nodesRef.current = nodes
+
   const changeEdgeKind = useCallback(
     (edgeId: string, kind: InternalsEdgeKind) => {
+      if (codeServiceId) {
+        setEdges((eds) =>
+          eds.map((e) =>
+            e.id === edgeId
+              ? {
+                  ...e,
+                  label: kind,
+                  data: { ...(e.data as object), kind, label: kind },
+                }
+              : e,
+          ),
+        )
+        return
+      }
       const nextEdges = (internals.edges ?? []).map((e) =>
         e.id === edgeId ? { ...e, kind, label: kind } : e,
       )
       setInternals({ ...internals, edges: nextEdges })
     },
-    [internals, setInternals],
+    [codeServiceId, internals, setInternals, setEdges],
   )
 
   const placeCodeUnit = useCallback(
@@ -172,9 +198,6 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
   const edgesKey = (internals.edges ?? []).map((e) => `${e.id}:${e.kind}`).join('|')
   const fingerprint = `${servicesKey}::${edgesKey}`
 
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>(buildServiceNodes(internals))
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(buildServiceEdges(internals))
-
   const codeService = internals.services.find((s) => s.id === codeServiceId) ?? null
 
   useEffect(() => {
@@ -192,7 +215,20 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
       g.edges.map((e) => ({
         ...e,
         markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
-        data: { ...(e.data as object), editable: false },
+        data: {
+          ...(e.data as object),
+          editable: true,
+          context: 'codebase' as const,
+          allowedKinds: [
+            'contains',
+            'file',
+            'owns',
+            'calls',
+            'depends',
+            'cache',
+            'async',
+          ] satisfies InternalsEdgeKind[],
+        },
       })),
     )
   }, [codeServiceId, codeService, setNodes, setEdges])
@@ -224,14 +260,29 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
   const onConnect = useCallback(
     (connection: Connection) => {
       if (!connection.source || !connection.target) return
+      const mode = codeServiceId ? 'codebase' : 'service'
+      const preferred = mode === 'codebase' ? codeEdgeKind : serviceEdgeKind
+      const resolved = resolveConnectEdge(
+        mode,
+        nodesRef.current,
+        connection.source,
+        connection.target,
+        preferred,
+      )
+
       if (codeServiceId) {
         setEdges((eds) =>
           addEdge(
             {
               ...connection,
               type: 'internals',
-              label: edgeKind,
-              data: { kind: edgeKind, editable: false },
+              label: resolved.label,
+              data: {
+                kind: resolved.kind,
+                editable: resolved.editable,
+                context: 'codebase',
+                allowedKinds: resolved.allowedKinds,
+              },
               markerEnd: { type: MarkerType.ArrowClosed },
             },
             eds,
@@ -243,15 +294,15 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
         id: crypto.randomUUID(),
         source: connection.source,
         target: connection.target,
-        kind: edgeKind,
-        label: edgeKind,
+        kind: resolved.kind,
+        label: resolved.label,
       }
       setInternals({
         ...internals,
         edges: [...(internals.edges ?? []), edge],
       })
     },
-    [codeServiceId, edgeKind, internals, setInternals, setEdges],
+    [codeServiceId, codeEdgeKind, serviceEdgeKind, internals, setInternals, setEdges],
   )
 
   const addMicroservice = (nameHint?: string) => {
@@ -347,20 +398,31 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
               <div className="internals-flow__nav-section">
                 <p className="internals-flow__nav-label">Edge style</p>
                 <label className="internals-flow__kind internals-flow__kind--stack">
-                  <span className="internals-flow__sr">Edge style for new wires</span>
+                  <span className="internals-flow__sr">Fallback edge style</span>
                   <select
-                    value={edgeKind}
-                    onChange={(e) => setEdgeKind(e.target.value as InternalsEdgeKind)}
+                    value={codeEdgeKind}
+                    onChange={(e) => setCodeEdgeKind(e.target.value as InternalsEdgeKind)}
                   >
-                    {EDGE_KIND_OPTIONS.map((o) => (
+                    {CODEBASE_EDGE_OPTIONS.map((o) => (
                       <option key={o.kind} value={o.kind}>
                         {o.label} — {o.hint}
                       </option>
                     ))}
                   </select>
                 </label>
+                <div className="internals-flow__legend internals-flow__legend--nav">
+                  {CODEBASE_EDGE_OPTIONS.map((o) => (
+                    <span
+                      key={o.kind}
+                      className={`internals-flow__legend-item internals-flow__legend-item--${o.kind}`}
+                    >
+                      {o.label}
+                    </span>
+                  ))}
+                </div>
                 <p className="internals-flow__nav-hint">
-                  For wires between code units. Prefer contains / file edges from the palette drops.
+                  New wires infer contains / file / owns from the endpoints. This is only the
+                  fallback for ambiguous links — click a label to change it.
                 </p>
               </div>
             </>
@@ -404,10 +466,10 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
                 <label className="internals-flow__kind internals-flow__kind--stack">
                   <span className="internals-flow__sr">Edge style for new wires</span>
                   <select
-                    value={edgeKind}
-                    onChange={(e) => setEdgeKind(e.target.value as InternalsEdgeKind)}
+                    value={serviceEdgeKind}
+                    onChange={(e) => setServiceEdgeKind(e.target.value as InternalsEdgeKind)}
                   >
-                    {EDGE_KIND_OPTIONS.map((o) => (
+                    {SERVICE_EDGE_OPTIONS.map((o) => (
                       <option key={o.kind} value={o.kind}>
                         {o.label} — {o.hint}
                       </option>
@@ -415,7 +477,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
                   </select>
                 </label>
                 <div className="internals-flow__legend internals-flow__legend--nav">
-                  {EDGE_KIND_OPTIONS.map((o) => (
+                  {SERVICE_EDGE_OPTIONS.map((o) => (
                     <span
                       key={o.kind}
                       className={`internals-flow__legend-item internals-flow__legend-item--${o.kind}`}
@@ -425,7 +487,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
                   ))}
                 </div>
                 <p className="internals-flow__nav-hint">
-                  Applies to the next wire you draw. Click an edge label to change it later.
+                  Applies to the next service wire. Click an edge label to change it later.
                 </p>
               </div>
 
