@@ -47,6 +47,7 @@ export function buildCodebaseGraph(service: MicroserviceDef): {
       kind: 'root',
       name: service.name || 'Service',
       meta: service.database?.engine ? `db · ${service.database.engine}` : 'application root',
+      dropAccepts: ['folder', 'file', 'class'],
     } satisfies CodeNodeData,
   })
 
@@ -115,6 +116,8 @@ export function buildCodebaseGraph(service: MicroserviceDef): {
           kind: item.type,
           name: item.name,
           meta: item.type === 'folder' ? 'package' : 'source',
+          treeItemId: item.id,
+          dropAccepts: item.type === 'folder' ? ['folder', 'file'] : undefined,
         } satisfies CodeNodeData,
       })
       edges.push({

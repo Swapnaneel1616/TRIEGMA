@@ -27,11 +27,13 @@ import { MicroserviceDesigner } from '@/features/node-config/MicroserviceDesigne
 import { createService } from '@/features/node-config/microserviceHelpers'
 import { useTheme } from '@/features/theme/ThemeProvider'
 import { AnimatedInternalsEdge } from './AnimatedInternalsEdge'
+import { CodePalette } from './CodePalette'
 import { buildCodebaseGraph, serviceStats } from './codebaseLayout'
 import { EDGE_KIND_OPTIONS } from './edgeStyles'
 import { InternalsFlowProvider } from './InternalsFlowContext'
 import { internalsNodeTypes, type MsNodeData } from './flowNodes'
 import { MS_STEP_X, MS_STEP_Y, pickHandles } from './serviceLayout'
+import { placeUnitOnService, type StagedCodeUnit } from './treeOps'
 import './internals-flow.css'
 
 const edgeTypes = { internals: AnimatedInternalsEdge }
@@ -128,6 +130,19 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
     [internals, setInternals],
   )
 
+  const placeCodeUnit = useCallback(
+    (unit: StagedCodeUnit, target: 'root' | { folderId: string }) => {
+      if (!codeServiceId) return
+      setInternals({
+        ...internals,
+        services: internals.services.map((s) =>
+          s.id === codeServiceId ? placeUnitOnService(s, unit, target) : s,
+        ),
+      })
+    },
+    [codeServiceId, internals, setInternals],
+  )
+
   const confirmDeleteService = useCallback(() => {
     if (!pendingDelete) return
     const id = pendingDelete.id
@@ -144,11 +159,16 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
   }, [pendingDelete, internals, setInternals, codeServiceId])
 
   const flowCtx = useMemo(
-    () => ({ openCodebase, requestDeleteService, changeEdgeKind }),
-    [openCodebase, requestDeleteService, changeEdgeKind],
+    () => ({ openCodebase, requestDeleteService, changeEdgeKind, placeCodeUnit }),
+    [openCodebase, requestDeleteService, changeEdgeKind, placeCodeUnit],
   )
 
-  const servicesKey = internals.services.map((s) => `${s.id}:${s.name}`).join('|')
+  const servicesKey = internals.services
+    .map(
+      (s) =>
+        `${s.id}:${s.name}:${s.classes.join(',')}:${s.tree.map((t) => t.id + t.name).join(',')}`,
+    )
+    .join('|')
   const edgesKey = (internals.edges ?? []).map((e) => `${e.id}:${e.kind}`).join('|')
   const fingerprint = `${servicesKey}::${edgesKey}`
 
@@ -306,9 +326,15 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
                 </button>
                 <p className="internals-flow__nav-title">{codeService.name}</p>
                 <p className="internals-flow__nav-copy">
-                  Codebase canvas for folders · files · classes. Use Edit structure for the list
-                  editor.
+                  Stage Folder / File / Class on the left, then drag onto root or a folder.
                 </p>
+              </div>
+
+              <div className="internals-flow__nav-section">
+                <CodePalette
+                  service={codeService}
+                  onPlaceRoot={(unit) => placeCodeUnit(unit, 'root')}
+                />
               </div>
 
               <div className="internals-flow__nav-section">
@@ -334,8 +360,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
                   </select>
                 </label>
                 <p className="internals-flow__nav-hint">
-                  New connections use this style. Click a label on the canvas to change an existing
-                  wire.
+                  For wires between code units. Prefer contains / file edges from the palette drops.
                 </p>
               </div>
             </>

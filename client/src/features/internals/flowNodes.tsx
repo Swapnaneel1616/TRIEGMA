@@ -1,6 +1,8 @@
-import { memo } from 'react'
+import { memo, useState, type DragEvent } from 'react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
+import { readStagedFromDataTransfer } from './CodePalette'
 import { useInternalsFlow } from './InternalsFlowContext'
+import type { CodeUnitKind } from './treeOps'
 import './internals-flow.css'
 
 export type MsNodeData = {
@@ -17,6 +19,8 @@ export type CodeNodeData = {
   kind: 'root' | 'folder' | 'file' | 'attachment' | 'class'
   name: string
   meta?: string
+  treeItemId?: string
+  dropAccepts?: CodeUnitKind[]
 }
 
 function MsServiceFlowNodeComponent({ data, selected }: NodeProps) {
@@ -106,16 +110,51 @@ function TrashIcon() {
 
 function CodeFlowNodeComponent({ data, selected }: NodeProps) {
   const d = data as unknown as CodeNodeData
+  const { placeCodeUnit } = useInternalsFlow()
+  const [dropActive, setDropActive] = useState(false)
+  const accepts = d.dropAccepts ?? []
+
+  const onDragOver = (e: DragEvent) => {
+    if (!accepts.length) return
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+    setDropActive(true)
+  }
+
+  const onDragLeave = () => setDropActive(false)
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDropActive(false)
+    const unit = readStagedFromDataTransfer(e.dataTransfer)
+    if (!unit || !accepts.includes(unit.kind)) return
+
+    if (d.kind === 'root') {
+      placeCodeUnit(unit, 'root')
+      return
+    }
+    if (d.kind === 'folder' && d.treeItemId) {
+      placeCodeUnit(unit, { folderId: d.treeItemId })
+    }
+  }
+
   return (
     <div
       className={`code-flow-node code-flow-node--${d.kind}${
         selected ? ' code-flow-node--selected' : ''
-      }`}
+      }${dropActive ? ' code-flow-node--drop' : ''}`}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
     >
       <Handle type="target" position={Position.Top} className="code-flow-node__handle" />
       <span className="code-flow-node__kind">{d.kind}</span>
       <strong>{d.name}</strong>
       {d.meta ? <span className="code-flow-node__meta">{d.meta}</span> : null}
+      {accepts.length > 0 ? (
+        <span className="code-flow-node__drop-hint nodrag nopan">Drop here</span>
+      ) : null}
       <Handle type="source" position={Position.Bottom} className="code-flow-node__handle" />
     </div>
   )

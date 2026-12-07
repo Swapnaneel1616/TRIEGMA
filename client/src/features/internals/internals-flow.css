@@ -518,6 +518,26 @@
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+.code-flow-node--drop {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--line)) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.code-flow-node__drop-hint {
+  display: none;
+  margin-top: 0.25rem;
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.code-flow-node--drop .code-flow-node__drop-hint {
+  display: block;
+}
+
 .code-flow-node__kind {
   display: block;
   font-size: 0.55rem;
