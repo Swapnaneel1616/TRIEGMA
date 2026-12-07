@@ -166,7 +166,7 @@ export function WelcomePage() {
           <p className="home-kicker">Demo boards</p>
           <h2>Pick a problem. Steal the graph.</h2>
           <p className="home-lead home-lead--tight">
-            Local · Dockerized · Cloud — plus LLD when you Go inside.
+            Go · Python · Nest · Spring · Agentic — Local · Dockerized · Cloud, with LLD inside.
           </p>
 
           <div className="home-demos">
@@ -177,7 +177,12 @@ export function WelcomePage() {
                 className="home-demo home-demo--compact"
                 onClick={() => openDemo(demo.key)}
               >
-                <span className="home-demo__chip">DEMO</span>
+                <div className="home-demo__chips">
+                  <span className="home-demo__chip">DEMO</span>
+                  <span className={`home-demo__chip home-demo__chip--stack home-demo__chip--stack-${demo.stack}`}>
+                    {demo.stackLabel}
+                  </span>
+                </div>
                 <h3>{demo.name}</h3>
                 <p>{demo.description}</p>
               </button>

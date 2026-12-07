@@ -415,11 +415,54 @@
   line-height: 1.4;
 }
 
+.home-demo__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
 .home-demo__chip {
   font-size: 0.58rem;
   letter-spacing: 0.1em;
   font-weight: 700;
   color: var(--mist);
+}
+
+.home-demo__chip--stack {
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+.home-demo__chip--stack-go {
+  color: #0ea5e9;
+  border-color: color-mix(in srgb, #0ea5e9 40%, var(--line));
+  background: color-mix(in srgb, #0ea5e9 12%, var(--bg-elev));
+}
+
+.home-demo__chip--stack-python {
+  color: #ca8a04;
+  border-color: color-mix(in srgb, #ca8a04 40%, var(--line));
+  background: color-mix(in srgb, #ca8a04 12%, var(--bg-elev));
+}
+
+.home-demo__chip--stack-nest {
+  color: #e11d48;
+  border-color: color-mix(in srgb, #e11d48 40%, var(--line));
+  background: color-mix(in srgb, #e11d48 12%, var(--bg-elev));
+}
+
+.home-demo__chip--stack-spring {
+  color: #16a34a;
+  border-color: color-mix(in srgb, #16a34a 40%, var(--line));
+  background: color-mix(in srgb, #16a34a 12%, var(--bg-elev));
+}
+
+.home-demo__chip--stack-agentic {
+  color: #7c3aed;
+  border-color: color-mix(in srgb, #7c3aed 40%, var(--line));
+  background: color-mix(in srgb, #7c3aed 12%, var(--bg-elev));
 }
 
 .home-footer {

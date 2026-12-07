@@ -49,6 +49,12 @@ export const I = {
   client: '',
   aws: '/icons/brands/googlecloud.svg', // fallbacks if missing ok in img
   spring: '/welcome-icons/springboot.svg',
+  go: '/icons/brands/go.svg',
+  fastapi: '/icons/brands/fastapi.svg',
+  nest: '/icons/brands/nestjs.svg',
+  node: '/icons/brands/nodedotjs.svg',
+  express: '/icons/brands/express.svg',
+  openai: '/icons/azure/ai-machine-learning/03438-icon-service-Azure-OpenAI.svg',
   redis: '/welcome-icons/redis.svg',
   pg: '/welcome-icons/postgresql.svg',
   kafka: '/welcome-icons/kafka.svg',

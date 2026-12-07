@@ -82,34 +82,49 @@ export function WorkspacesPage() {
         <header className="workspaces-page__section-head workspaces-page__section-head--demos">
           <div>
             <h2>Demo Boards</h2>
-            <p>Local → Dockerized → Cloud, plus ready LLD when you Go inside the API</p>
+            <p>
+              Local → Dockerized → Cloud across Go, Python, Nest, Spring, and agentic boards —
+              ready LLD when you Go inside
+            </p>
           </div>
         </header>
 
         <div className="workspaces-page__grid">
-          {demos.map((ws, i) => (
-            <motion.button
-              key={ws.id}
-              type="button"
-              className="ws-card ws-card--demo"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 + i * 0.03, duration: 0.3 }}
-              onClick={() => {
-                const demo = openDemoWorkspace(ws.demoKey ?? '')
-                if (demo) navigate(`/board/${demo.id}`)
-              }}
-            >
-              <span className="ws-card__chip ws-card__chip--demo">DEMO</span>
-              <h3>{ws.name}</h3>
-              <p>{demoCopy(ws.demoKey)?.problem ?? ws.description}</p>
-              <span className="ws-card__meta">
-                {demoCopy(ws.demoKey)?.teaches
-                  ? `Practice: ${demoCopy(ws.demoKey)!.teaches}`
-                  : ws.versions.map((v) => v.name).join(' · ')}
-              </span>
-            </motion.button>
-          ))}
+          {demos.map((ws, i) => {
+            const copy = demoCopy(ws.demoKey)
+            return (
+              <motion.button
+                key={ws.id}
+                type="button"
+                className="ws-card ws-card--demo"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05 + i * 0.03, duration: 0.3 }}
+                onClick={() => {
+                  const demo = openDemoWorkspace(ws.demoKey ?? '')
+                  if (demo) navigate(`/board/${demo.id}`)
+                }}
+              >
+                <div className="ws-card__chips">
+                  <span className="ws-card__chip ws-card__chip--demo">DEMO</span>
+                  {copy?.stackLabel ? (
+                    <span
+                      className={`ws-card__chip ws-card__chip--stack ws-card__chip--stack-${copy.stack}`}
+                    >
+                      {copy.stackLabel}
+                    </span>
+                  ) : null}
+                </div>
+                <h3>{ws.name}</h3>
+                <p>{copy?.problem ?? ws.description}</p>
+                <span className="ws-card__meta">
+                  {copy?.teaches
+                    ? `Practice: ${copy.teaches}`
+                    : ws.versions.map((v) => v.name).join(' · ')}
+                </span>
+              </motion.button>
+            )
+          })}
         </div>
       </section>
 

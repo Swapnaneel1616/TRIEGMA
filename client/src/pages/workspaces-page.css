@@ -121,6 +121,13 @@
   border-color: color-mix(in srgb, var(--accent) 22%, var(--line));
 }
 
+.ws-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-self: flex-start;
+}
+
 .ws-card__chip {
   align-self: flex-start;
   font-size: 0.65rem;
@@ -136,6 +143,41 @@
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
   background: var(--accent-soft);
+}
+
+.ws-card__chip--stack {
+  letter-spacing: 0.04em;
+  font-weight: 650;
+}
+
+.ws-card__chip--stack-go {
+  color: #0ea5e9;
+  border-color: color-mix(in srgb, #0ea5e9 40%, var(--line));
+  background: color-mix(in srgb, #0ea5e9 12%, var(--bg-elev));
+}
+
+.ws-card__chip--stack-python {
+  color: #ca8a04;
+  border-color: color-mix(in srgb, #ca8a04 40%, var(--line));
+  background: color-mix(in srgb, #ca8a04 12%, var(--bg-elev));
+}
+
+.ws-card__chip--stack-nest {
+  color: #e11d48;
+  border-color: color-mix(in srgb, #e11d48 40%, var(--line));
+  background: color-mix(in srgb, #e11d48 12%, var(--bg-elev));
+}
+
+.ws-card__chip--stack-spring {
+  color: #16a34a;
+  border-color: color-mix(in srgb, #16a34a 40%, var(--line));
+  background: color-mix(in srgb, #16a34a 12%, var(--bg-elev));
+}
+
+.ws-card__chip--stack-agentic {
+  color: #7c3aed;
+  border-color: color-mix(in srgb, #7c3aed 40%, var(--line));
+  background: color-mix(in srgb, #7c3aed 12%, var(--bg-elev));
 }
 
 .ws-card h3 {
