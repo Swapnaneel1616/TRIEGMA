@@ -73,19 +73,29 @@
   box-shadow: var(--shadow-sm);
 }
 
-.board-bot-hang__greet-pill--wide {
-  white-space: normal;
-  max-width: min(240px, 52vw);
-  line-height: 1.35;
-  font-size: 0.72rem;
-  font-weight: 600;
-  border-radius: 14px;
-  padding: 0.55rem 0.7rem;
-  text-align: left;
-}
-
+/* WhatsApp-style chat bubble: wide + readable paragraph */
 .board-bot-hang__greet--pinned {
   z-index: 3;
+  top: 6px;
+  max-width: min(320px, 72vw);
+  width: max-content;
+}
+
+.board-bot-hang__greet-pill--wide {
+  display: block;
+  box-sizing: border-box;
+  white-space: normal;
+  width: min(300px, 68vw);
+  max-width: min(300px, 68vw);
+  line-height: 1.45;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  border-radius: 18px 18px 4px 18px;
+  padding: 0.7rem 0.85rem 0.75rem;
+  text-align: left;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .board-bot-hang__btn {
@@ -182,6 +192,17 @@ html[data-resolved='dark'] .board-bot-hang__stroke {
   .board-bot-hang__greet-pill {
     font-size: 0.66rem;
     padding: 0.24rem 0.48rem;
+  }
+
+  .board-bot-hang__greet--pinned {
+    max-width: min(260px, 78vw);
+  }
+
+  .board-bot-hang__greet-pill--wide {
+    width: min(240px, 74vw);
+    max-width: min(240px, 74vw);
+    font-size: 0.78rem;
+    padding: 0.62rem 0.75rem 0.68rem;
   }
 }
 
