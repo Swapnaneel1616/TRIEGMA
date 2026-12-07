@@ -161,8 +161,15 @@
   gap: 0.45rem;
 }
 
+.ms-list__row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
 .ms-list__card {
-  width: 100%;
+  flex: 1;
+  width: auto;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -173,6 +180,24 @@
   background: var(--bg-input);
   color: var(--ink);
   cursor: pointer;
+}
+
+.ms-list__trash {
+  flex: 0 0 auto;
+  width: 2.2rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-muted);
+  color: var(--mist);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ms-list__trash:hover {
+  color: #e11d48;
+  border-color: color-mix(in srgb, #e11d48 40%, var(--line));
+  background: color-mix(in srgb, #e11d48 12%, var(--bg-muted));
 }
 
 .ms-list__card:hover {

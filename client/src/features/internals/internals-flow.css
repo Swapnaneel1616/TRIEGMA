@@ -196,8 +196,17 @@
   filter: drop-shadow(0 0 3px currentColor);
 }
 
-.internals-edge__label {
+.internals-edge__label-wrap {
   position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.internals-edge__label-wrap--editable {
+  pointer-events: auto;
+}
+
+.internals-edge__label {
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -206,8 +215,65 @@
   border-radius: 999px;
   background: var(--bg-elev);
   border: 1px solid;
-  pointer-events: none;
   box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+
+.internals-edge__label--btn {
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.internals-edge__label--btn:hover {
+  filter: brightness(1.08);
+  box-shadow: var(--shadow-md);
+}
+
+.internals-edge__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 168px;
+  padding: 0.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  z-index: 8;
+}
+
+.internals-edge__menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.internals-edge__menu-item strong {
+  font-size: 0.72rem;
+}
+
+.internals-edge__menu-item span {
+  font-size: 0.62rem;
+  color: var(--mist);
+}
+
+.internals-edge__menu-item:hover,
+.internals-edge__menu-item--active {
+  background: var(--accent-soft);
 }
 
 /* Microservice nodes */
@@ -241,12 +307,45 @@
   margin-bottom: 0.3rem;
 }
 
+.ms-flow-node__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
 .ms-flow-node__kind {
   font-size: 0.52rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mist);
   font-weight: 700;
+}
+
+.ms-flow-node__delete {
+  border: none;
+  background: transparent;
+  color: var(--mist);
+  font-size: 1rem;
+  line-height: 1;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ms-flow-node__delete:hover {
+  color: #e11d48;
+  background: color-mix(in srgb, #e11d48 14%, transparent);
+}
+
+.ms-flow-node__actions {
+  display: flex;
+  gap: 0.3rem;
+  align-items: stretch;
 }
 
 .ms-flow-node__head strong {
@@ -290,7 +389,7 @@
 }
 
 .ms-flow-node__open {
-  width: 100%;
+  flex: 1;
   border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
   background: var(--accent-soft);
   color: var(--accent);
@@ -300,6 +399,25 @@
   font-weight: 700;
   padding: 0.28rem;
   cursor: pointer;
+}
+
+.ms-flow-node__trash {
+  flex: 0 0 auto;
+  width: 1.85rem;
+  border: 1px solid var(--line);
+  background: var(--bg-muted);
+  color: var(--mist);
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ms-flow-node__trash:hover {
+  color: #e11d48;
+  border-color: color-mix(in srgb, #e11d48 40%, var(--line));
+  background: color-mix(in srgb, #e11d48 12%, var(--bg-muted));
 }
 
 .ms-flow-node__handle,

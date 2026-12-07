@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -6,13 +7,16 @@ import {
   type EdgeProps,
 } from '@xyflow/react'
 import type { InternalsEdgeKind } from '@triegma/shared'
-import { edgeVisual } from './edgeStyles'
+import { EDGE_KIND_OPTIONS, edgeVisual } from './edgeStyles'
 import { edgePathOffset } from './serviceLayout'
+import { useInternalsFlow } from './InternalsFlowContext'
 import { useTheme } from '@/features/theme/ThemeProvider'
 import './internals-flow.css'
 
 export type InternalsEdgeData = {
   kind?: InternalsEdgeKind
+  /** Service↔service edges can change kind by clicking the label */
+  editable?: boolean
 }
 
 function edgePathFor(
@@ -51,8 +55,14 @@ export function AnimatedInternalsEdge({
   label,
 }: EdgeProps) {
   const { resolved } = useTheme()
-  const kind = ((data as InternalsEdgeData | undefined)?.kind ?? 'http') as InternalsEdgeKind
+  const { changeEdgeKind } = useInternalsFlow()
+  const edgeData = data as InternalsEdgeData | undefined
+  const kind = (edgeData?.kind ?? 'http') as InternalsEdgeKind
+  const editable = Boolean(edgeData?.editable)
   const visual = edgeVisual(kind, resolved === 'dark')
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
   const [edgePath, labelX, labelY] = edgePathFor(
     {
       sourceX,
@@ -66,11 +76,24 @@ export function AnimatedInternalsEdge({
   )
 
   const displayLabel =
-    typeof label === 'string' && label
-      ? label
-      : visual.label
+    typeof label === 'string' && label ? label : visual.label
 
-  // Particle must live in the same SVG as the edge path
+  useEffect(() => {
+    if (!open) return
+    const onDoc = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDoc)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDoc)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
   return (
     <>
       <BaseEdge
@@ -94,14 +117,60 @@ export function AnimatedInternalsEdge({
       ) : null}
       <EdgeLabelRenderer>
         <div
-          className={`internals-edge__label internals-edge__label--${kind} nodrag nopan`}
+          ref={menuRef}
+          className={`internals-edge__label-wrap nodrag nopan${
+            editable ? ' internals-edge__label-wrap--editable' : ''
+          }`}
           style={{
             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-            borderColor: visual.stroke,
-            color: visual.stroke,
           }}
         >
-          {displayLabel}
+          {editable ? (
+            <button
+              type="button"
+              className={`internals-edge__label internals-edge__label--${kind} internals-edge__label--btn`}
+              style={{ borderColor: visual.stroke, color: visual.stroke }}
+              title="Change how these services communicate"
+              aria-expanded={open}
+              onClick={(e) => {
+                e.stopPropagation()
+                setOpen((v) => !v)
+              }}
+            >
+              {displayLabel}
+            </button>
+          ) : (
+            <div
+              className={`internals-edge__label internals-edge__label--${kind}`}
+              style={{ borderColor: visual.stroke, color: visual.stroke }}
+            >
+              {displayLabel}
+            </div>
+          )}
+
+          {editable && open ? (
+            <div className="internals-edge__menu" role="listbox" aria-label="Edge style">
+              {EDGE_KIND_OPTIONS.map((o) => (
+                <button
+                  key={o.kind}
+                  type="button"
+                  role="option"
+                  aria-selected={o.kind === kind}
+                  className={`internals-edge__menu-item${
+                    o.kind === kind ? ' internals-edge__menu-item--active' : ''
+                  }`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    changeEdgeKind(id, o.kind)
+                    setOpen(false)
+                  }}
+                >
+                  <strong>{o.label}</strong>
+                  <span>{o.hint}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       </EdgeLabelRenderer>
     </>

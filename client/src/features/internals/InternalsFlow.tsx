@@ -22,8 +22,9 @@ import type {
   NodeInternals,
 } from '@triegma/shared'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { MicroserviceDesigner } from '@/features/node-config/MicroserviceDesigner'
-import { createService, createTreeItem } from '@/features/node-config/microserviceHelpers'
+import { createService } from '@/features/node-config/microserviceHelpers'
 import { useTheme } from '@/features/theme/ThemeProvider'
 import { AnimatedInternalsEdge } from './AnimatedInternalsEdge'
 import { buildCodebaseGraph, serviceStats } from './codebaseLayout'
@@ -83,7 +84,7 @@ function buildServiceEdges(internals: NodeInternals): Edge[] {
       target: e.target,
       type: 'internals',
       label: e.label ?? e.kind,
-      data: { kind: e.kind },
+      data: { kind: e.kind, editable: true },
       sourceHandle: handles.sourceHandle,
       targetHandle: handles.targetHandle,
       markerEnd: { type: MarkerType.ArrowClosed, width: 18, height: 18 },
@@ -98,6 +99,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
   const [codeServiceId, setCodeServiceId] = useState<string | null>(null)
   const [draftName, setDraftName] = useState('')
   const [showEditor, setShowEditor] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null)
   const draggingRef = useRef(false)
 
   const setInternals = useCallback(
@@ -112,10 +114,42 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
     setShowEditor(false)
   }, [])
 
-  const flowCtx = useMemo(() => ({ openCodebase }), [openCodebase])
+  const requestDeleteService = useCallback((serviceId: string, name: string) => {
+    setPendingDelete({ id: serviceId, name })
+  }, [])
+
+  const changeEdgeKind = useCallback(
+    (edgeId: string, kind: InternalsEdgeKind) => {
+      const nextEdges = (internals.edges ?? []).map((e) =>
+        e.id === edgeId ? { ...e, kind, label: kind } : e,
+      )
+      setInternals({ ...internals, edges: nextEdges })
+    },
+    [internals, setInternals],
+  )
+
+  const confirmDeleteService = useCallback(() => {
+    if (!pendingDelete) return
+    const id = pendingDelete.id
+    setInternals({
+      ...internals,
+      services: internals.services.filter((s) => s.id !== id),
+      edges: (internals.edges ?? []).filter((e) => e.source !== id && e.target !== id),
+      positions: Object.fromEntries(
+        Object.entries(internals.positions ?? {}).filter(([key]) => key !== id),
+      ),
+    })
+    if (codeServiceId === id) setCodeServiceId(null)
+    setPendingDelete(null)
+  }, [pendingDelete, internals, setInternals, codeServiceId])
+
+  const flowCtx = useMemo(
+    () => ({ openCodebase, requestDeleteService, changeEdgeKind }),
+    [openCodebase, requestDeleteService, changeEdgeKind],
+  )
 
   const servicesKey = internals.services.map((s) => `${s.id}:${s.name}`).join('|')
-  const edgesKey = (internals.edges ?? []).map((e) => e.id).join('|')
+  const edgesKey = (internals.edges ?? []).map((e) => `${e.id}:${e.kind}`).join('|')
   const fingerprint = `${servicesKey}::${edgesKey}`
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(buildServiceNodes(internals))
@@ -123,7 +157,6 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
 
   const codeService = internals.services.find((s) => s.id === codeServiceId) ?? null
 
-  // Sync microservice graph from persisted internals (not while dragging / in codebase view)
   useEffect(() => {
     if (codeServiceId || draggingRef.current) return
     setNodes(buildServiceNodes(internals))
@@ -131,7 +164,6 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fingerprint gates meaningful updates
   }, [fingerprint, codeServiceId, setNodes, setEdges])
 
-  // Enter codebase view for one service
   useEffect(() => {
     if (!codeServiceId || !codeService) return
     const g = buildCodebaseGraph(codeService)
@@ -140,11 +172,11 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
       g.edges.map((e) => ({
         ...e,
         markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
+        data: { ...(e.data as object), editable: false },
       })),
     )
   }, [codeServiceId, codeService, setNodes, setEdges])
 
-  // Leave codebase when service deleted
   useEffect(() => {
     if (codeServiceId && !codeService) setCodeServiceId(null)
   }, [codeServiceId, codeService])
@@ -179,7 +211,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
               ...connection,
               type: 'internals',
               label: edgeKind,
-              data: { kind: edgeKind },
+              data: { kind: edgeKind, editable: false },
               markerEnd: { type: MarkerType.ArrowClosed },
             },
             eds,
@@ -194,7 +226,6 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
         kind: edgeKind,
         label: edgeKind,
       }
-      // Clear stale positions for the pair so handles recompute from layout coords
       setInternals({
         ...internals,
         edges: [...(internals.edges ?? []), edge],
@@ -206,22 +237,6 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
   const addMicroservice = (nameHint?: string) => {
     const name = (nameHint ?? draftName).trim() || `Service-${internals.services.length + 1}`
     const service = createService(name)
-    // Seed a small IntelliJ-like tree so codebase view isn't empty
-    service.classes = ['Application', `${name.replace(/-Service$/i, '')}Controller`]
-    service.tree = [
-      {
-        ...createTreeItem('folder', 'controller'),
-        children: [createTreeItem('file', `${name.replace(/-Service$/i, '')}Controller.java`)],
-      },
-      {
-        ...createTreeItem('folder', 'service'),
-        children: [createTreeItem('file', `${name.replace(/-Service$/i, '')}Service.java`)],
-      },
-      {
-        ...createTreeItem('folder', 'repository'),
-        children: [createTreeItem('file', `${name.replace(/-Service$/i, '')}Repository.java`)],
-      },
-    ]
     const positions = {
       ...(internals.positions ?? {}),
       [service.id]: {
@@ -238,34 +253,13 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
     setDraftName('')
   }
 
-  const seedEcommerce = () => {
-    const names = ['Cart-Service', 'Order-Service', 'Payment-Service']
-    let next = { ...readInternals(data) }
-    if (next.services.length) return
-    const created = names.map((name, i) => {
-      const s = createService(name)
-      const short = name.replace(/-Service$/i, '')
-      s.classes = [`${short}Controller`, `${short}Service`]
-      s.tree = [
-        {
-          ...createTreeItem('folder', 'controller'),
-          children: [createTreeItem('file', `${short}Controller.java`)],
-        },
-        {
-          ...createTreeItem('folder', 'service'),
-          children: [createTreeItem('file', `${short}Service.java`)],
-        },
-        {
-          ...createTreeItem('folder', 'repository'),
-          children: [createTreeItem('file', `${short}Repository.java`)],
-        },
-      ]
-      return { s, i }
-    })
+  const seedStarter = () => {
+    if (internals.services.length) return
+    const names = ['Service-A', 'Service-B', 'Service-C']
+    const services = names.map((name) => createService(name))
     const positions: Record<string, { x: number; y: number }> = {}
-    const services = created.map(({ s, i }) => {
+    services.forEach((s, i) => {
       positions[s.id] = { x: 48 + i * MS_STEP_X, y: 72 }
-      return s
     })
     const edges: InternalsEdge[] = [
       {
@@ -279,15 +273,14 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
         id: crypto.randomUUID(),
         source: services[1].id,
         target: services[2].id,
-        kind: 'http',
-        label: 'http',
+        kind: 'async',
+        label: 'async',
       },
     ]
     setInternals({ designed: true, services, edges, positions })
   }
 
-  const canvasDot =
-    resolved === 'dark' ? 'rgba(232,234,237,0.09)' : 'rgba(18,21,28,0.1)'
+  const canvasDot = resolved === 'dark' ? 'rgba(232,234,237,0.09)' : 'rgba(18,21,28,0.1)'
 
   return (
     <InternalsFlowProvider value={flowCtx}>
@@ -319,7 +312,7 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
                 <input
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
-                  placeholder="Cart-Service"
+                  placeholder="Name this service…"
                   aria-label="New microservice name"
                 />
                 <Button size="sm" type="submit">
@@ -327,8 +320,8 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
                 </Button>
               </form>
               {internals.services.length === 0 ? (
-                <Button size="sm" variant="ghost" type="button" onClick={seedEcommerce}>
-                  Optional: Cart · Order · Payment
+                <Button size="sm" variant="ghost" type="button" onClick={seedStarter}>
+                  Optional: 3 empty services
                 </Button>
               ) : null}
               <label className="internals-flow__kind">
@@ -403,6 +396,24 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
           ))}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete service?"
+        description={
+          pendingDelete ? (
+            <>
+              You are about to delete <strong>{pendingDelete.name}</strong> and its connections.
+              This cannot be undone from here.
+            </>
+          ) : null
+        }
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        danger
+        onConfirm={confirmDeleteService}
+        onCancel={() => setPendingDelete(null)}
+      />
     </InternalsFlowProvider>
   )
 }

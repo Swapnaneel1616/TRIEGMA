@@ -12,6 +12,7 @@ import type {
   ReplicationStrategy,
 } from '@triegma/shared'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { AttachmentConfigForm } from './AttachmentConfigForm'
 import {
   ATTACHMENT_OPTIONS,
@@ -234,6 +235,7 @@ function ServiceEditor({
   const [classDraft, setClassDraft] = useState('')
   const [pending, setPending] = useState<PendingAttach | null>(null)
   const [savedFlash, setSavedFlash] = useState(false)
+  const [confirm, setConfirm] = useState<'discard' | 'delete' | null>(null)
 
   useEffect(() => {
     setDraft(cloneService(service))
@@ -297,7 +299,10 @@ function ServiceEditor({
           type="button"
           className="ms-service__back"
           onClick={() => {
-            if (dirty && !window.confirm('Discard unsaved changes?')) return
+            if (dirty) {
+              setConfirm('discard')
+              return
+            }
             onBack()
           }}
         >
@@ -308,11 +313,43 @@ function ServiceEditor({
           <Button size="sm" type="button" disabled={!dirty} onClick={save}>
             Save
           </Button>
-          <button type="button" className="ms-service__delete" onClick={onDelete}>
+          <button type="button" className="ms-service__delete" onClick={() => setConfirm('delete')}>
             Delete service
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirm === 'discard'}
+        title="Discard changes?"
+        description="You have unsaved edits on this service. Leave without saving?"
+        confirmLabel="Discard"
+        cancelLabel="Keep editing"
+        danger
+        onConfirm={() => {
+          setConfirm(null)
+          onBack()
+        }}
+        onCancel={() => setConfirm(null)}
+      />
+      <ConfirmDialog
+        open={confirm === 'delete'}
+        title="Delete service?"
+        description={
+          <>
+            You are about to delete <strong>{draft.name || 'this service'}</strong>. This cannot be
+            undone from here.
+          </>
+        }
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        danger
+        onConfirm={() => {
+          setConfirm(null)
+          onDelete()
+        }}
+        onCancel={() => setConfirm(null)}
+      />
 
       {pending && (
         <AttachmentConfigForm
@@ -336,7 +373,7 @@ function ServiceEditor({
             <input
               value={draft.name}
               onChange={(e) => patch({ name: e.target.value })}
-              placeholder="Order-Service"
+              placeholder="Name this service…"
             />
           </label>
 
@@ -352,7 +389,7 @@ function ServiceEditor({
                 if (v === 'folder') {
                   patch({ tree: [...draft.tree, createTreeItem('folder', 'NewFolder')] })
                 } else if (v === 'file') {
-                  patch({ tree: [...draft.tree, createTreeItem('file', 'NewFile.java')] })
+                  patch({ tree: [...draft.tree, createTreeItem('file', 'NewFile')] })
                 } else if (v.startsWith('attach:')) {
                   const kind = v.slice('attach:'.length) as MicroserviceAttachmentKind
                   setPending({ kind, target: 'service' })
@@ -400,7 +437,7 @@ function ServiceEditor({
             <input
               value={classDraft}
               onChange={(e) => setClassDraft(e.target.value)}
-              placeholder="OrderController"
+              placeholder="Class name…"
             />
             <Button size="sm" type="submit">
               Add class
@@ -500,7 +537,7 @@ function ServiceEditor({
               onAddChild={(folderId, type) => {
                 const child = createTreeItem(
                   type,
-                  type === 'folder' ? 'NewFolder' : 'NewFile.java',
+                  type === 'folder' ? 'NewFolder' : 'NewFile',
                 )
                 if (!folderId) {
                   patch({ tree: [...draft.tree, child] })
@@ -551,25 +588,31 @@ export function MicroserviceDesigner({ data, onChange }: Props) {
   const internals: NodeInternals = data.internals ?? { designed: true, services: [] }
   const [activeServiceId, setActiveServiceId] = useState<string | null>(null)
   const [draftName, setDraftName] = useState('')
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null)
 
   const setInternals = (next: NodeInternals) =>
     onChange({ ...data, internals: { ...next, designed: true } })
 
   const active = internals.services.find((s) => s.id === activeServiceId)
 
+  const deleteServiceById = (id: string) => {
+    setInternals({
+      ...internals,
+      services: internals.services.filter((s) => s.id !== id),
+      edges: (internals.edges ?? []).filter((e) => e.source !== id && e.target !== id),
+      positions: Object.fromEntries(
+        Object.entries(internals.positions ?? {}).filter(([key]) => key !== id),
+      ),
+    })
+    if (activeServiceId === id) setActiveServiceId(null)
+  }
+
   if (active) {
     return (
       <ServiceEditor
         service={active}
         onBack={() => setActiveServiceId(null)}
-        onDelete={() => {
-          if (!window.confirm(`Delete ${active.name || 'this service'}?`)) return
-          setInternals({
-            ...internals,
-            services: internals.services.filter((s) => s.id !== active.id),
-          })
-          setActiveServiceId(null)
-        }}
+        onDelete={() => deleteServiceById(active.id)}
         onSave={(next) => {
           setInternals({
             ...internals,
@@ -606,7 +649,7 @@ export function MicroserviceDesigner({ data, onChange }: Props) {
         <input
           value={draftName}
           onChange={(e) => setDraftName(e.target.value)}
-          placeholder="Cart-Service"
+          placeholder="Name this service…"
           required
         />
         <Button size="sm" type="submit">
@@ -616,7 +659,7 @@ export function MicroserviceDesigner({ data, onChange }: Props) {
 
       <ul className="ms-list__items">
         {internals.services.map((s) => (
-          <li key={s.id}>
+          <li key={s.id} className="ms-list__row">
             <button type="button" className="ms-list__card" onClick={() => setActiveServiceId(s.id)}>
               <strong>{s.name || 'Untitled'}</strong>
               <span>
@@ -627,9 +670,47 @@ export function MicroserviceDesigner({ data, onChange }: Props) {
                   : ''}
               </span>
             </button>
+            <button
+              type="button"
+              className="ms-list__trash"
+              title="Delete service"
+              aria-label={`Delete ${s.name || 'service'}`}
+              onClick={() => setPendingDelete({ id: s.id, name: s.name || 'this service' })}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path
+                  d="M9 3h6m-8 4h10m-9 0 1 13h6l1-13M10 11v6m4-6v6"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
           </li>
         ))}
       </ul>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete service?"
+        description={
+          pendingDelete ? (
+            <>
+              You are about to delete <strong>{pendingDelete.name}</strong> and its connections.
+              This cannot be undone from here.
+            </>
+          ) : null
+        }
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        danger
+        onConfirm={() => {
+          if (pendingDelete) deleteServiceById(pendingDelete.id)
+          setPendingDelete(null)
+        }}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   )
 }
