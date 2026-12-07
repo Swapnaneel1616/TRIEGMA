@@ -19,8 +19,9 @@
   right: clamp(11rem, 24vw, 18rem);
 }
 
-/* Home: keep hang clear of Enter Triegma / theme controls */
-.global-triegma-bot--home .global-triegma-bot__hang {
+/* Home / workspaces: keep hang clear of primary CTAs / theme controls */
+.global-triegma-bot--home .global-triegma-bot__hang,
+.global-triegma-bot--hang-intro .global-triegma-bot__hang {
   right: clamp(8rem, 18vw, 14rem);
 }
 

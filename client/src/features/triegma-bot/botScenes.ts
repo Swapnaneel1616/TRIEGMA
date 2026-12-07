@@ -2,8 +2,8 @@ export type BotScene = {
   greets: string[]
   intro: string
   starters: string[]
-  /** Home: click shows this — never opens chat */
-  homeIntro?: string
+  /** Hang-only routes: click pins this — never opens chat */
+  hangIntro?: string
 }
 
 /** Route-aware copy for hang bubbles + chat */
@@ -20,6 +20,8 @@ export function botSceneForPath(pathname: string): BotScene {
   if (pathname.startsWith('/workspaces')) {
     return {
       greets: ['Pick a board', 'Try a demo', 'New workspace?', 'I follow you'],
+      hangIntro:
+        "You're in Workspaces — pick a demo or spin up a blank board and I'll hop in with you. Chat stays closed out here; open a board and poke me for real tips.",
       intro:
         "You're in Workspaces. Open a demo or create a blank board — I'll hang with you inside.",
       starters: ['Open a demo?', 'Blank board tips', 'What are demos?'],
@@ -34,7 +36,7 @@ export function botSceneForPath(pathname: string): BotScene {
       'Enter a workspace →',
       'I only chat inside',
     ],
-    homeIntro:
+    hangIntro:
       "Hey User — I'm TriegmaBot, your slightly over-caffeinated circuit-sidekick. Duck into a workspace (or smash Enter Triegma) and I'll hang with you for real tips. Chat stays closed out here — go inside first!",
     intro:
       "Hey User — enter or create a workspace and I'll open chat there. Home is just my hello wave.",
@@ -48,4 +50,13 @@ export function isBoardPath(pathname: string) {
 
 export function isHomePath(pathname: string) {
   return pathname === '/'
+}
+
+export function isWorkspacesPath(pathname: string) {
+  return pathname.startsWith('/workspaces')
+}
+
+/** Hang intro only — chat mounts on boards */
+export function isHangIntroOnlyPath(pathname: string) {
+  return isHomePath(pathname) || isWorkspacesPath(pathname)
 }

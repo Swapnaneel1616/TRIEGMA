@@ -1,7 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { BoardBotTrigger } from './BoardBotTrigger'
-import { botSceneForPath, isBoardPath, isHomePath } from './botScenes'
+import {
+  botSceneForPath,
+  isBoardPath,
+  isHangIntroOnlyPath,
+  isHomePath,
+} from './botScenes'
 import { TriegmaBotChat } from './TriegmaBotChat'
 import { useTriegmaBot } from './TriegmaBotContext'
 import { useAppNavAnchor } from './useAppNavAnchor'
@@ -9,8 +14,8 @@ import './global-triegma-bot.css'
 
 /**
  * Global hang + chat:
- * - Home: hang only; click shows intro (no chat)
- * - Workspaces / board: hang opens chat; hang hides while chat is open
+ * - Home / Workspaces: hang only; click shows long intro once, then fades back to greets
+ * - Board: hang opens chat; hang hides while chat is open
  * - Leaving a board closes chat at every level
  */
 export function GlobalTriegmaBot() {
@@ -20,7 +25,8 @@ export function GlobalTriegmaBot() {
   const scene = useMemo(() => botSceneForPath(location.pathname), [location.pathname])
   const onHome = isHomePath(location.pathname)
   const onBoard = isBoardPath(location.pathname)
-  const [homeIntroOpen, setHomeIntroOpen] = useState(false)
+  const hangIntroOnly = isHangIntroOnlyPath(location.pathname)
+  const [hangIntroOpen, setHangIntroOpen] = useState(false)
 
   useEffect(() => {
     document.documentElement.style.setProperty('--bot-nav-bottom', `${navBottom}px`)
@@ -31,32 +37,38 @@ export function GlobalTriegmaBot() {
     if (!onBoard && open) closeChat()
   }, [onBoard, location.pathname, open, closeChat])
 
-  // Reset home intro when leaving home
+  // Reset pinned intro when leaving hang-only routes (or switching between them)
   useEffect(() => {
-    if (!onHome) setHomeIntroOpen(false)
-  }, [onHome])
+    setHangIntroOpen(false)
+  }, [location.pathname])
 
-  // Never keep chat open on home
+  // Never keep chat open off-board (also blocks the workspaces flash)
   useEffect(() => {
-    if (onHome && open) closeChat()
-  }, [onHome, open, closeChat])
+    if (hangIntroOnly && open) closeChat()
+  }, [hangIntroOnly, open, closeChat])
+
+  const dismissHangIntro = useCallback(() => {
+    setHangIntroOpen(false)
+  }, [])
 
   const onHangClick = () => {
-    if (onHome) {
-      setHomeIntroOpen((v) => !v)
+    if (hangIntroOnly) {
+      setHangIntroOpen((v) => !v)
       return
     }
     toggleChat()
   }
 
-  // While chat is open, hang is gone (lives in chat header instead)
-  const showHang = onHome || !open
+  // While chat is open on a board, hang is gone (lives in chat header instead)
+  const showHang = hangIntroOnly || !open
 
   return (
     <div
       className={`global-triegma-bot${open ? ' global-triegma-bot--open' : ''}${
         onBoard ? ' global-triegma-bot--board' : ''
-      }${onHome ? ' global-triegma-bot--home' : ''}`}
+      }${onHome ? ' global-triegma-bot--home' : ''}${
+        hangIntroOnly ? ' global-triegma-bot--hang-intro' : ''
+      }`}
     >
       {showHang ? (
         <div className="global-triegma-bot__hang" style={{ top: navBottom }}>
@@ -65,12 +77,13 @@ export function GlobalTriegmaBot() {
             onClick={onHangClick}
             greets={scene.greets}
             pinnedMessage={
-              onHome && homeIntroOpen
-                ? scene.homeIntro ?? scene.intro
+              hangIntroOnly && hangIntroOpen
+                ? scene.hangIntro ?? scene.intro
                 : undefined
             }
+            onPinnedDone={hangIntroOnly ? dismissHangIntro : undefined}
             ariaLabel={
-              onHome
+              hangIntroOnly
                 ? 'TriegmaBot introduction'
                 : open
                   ? 'Close TriegmaBot chat'
@@ -80,7 +93,7 @@ export function GlobalTriegmaBot() {
         </div>
       ) : null}
 
-      {!onHome ? (
+      {onBoard ? (
         <div
           className="global-triegma-bot__panel"
           style={{ top: navBottom }}
@@ -91,7 +104,7 @@ export function GlobalTriegmaBot() {
             onClose={closeChat}
             intro={scene.intro}
             starters={scene.starters}
-            sceneKey={onBoard ? 'board' : location.pathname}
+            sceneKey="board"
           />
         </div>
       ) : null}
