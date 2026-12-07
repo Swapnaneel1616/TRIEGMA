@@ -281,84 +281,151 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
   }
 
   const canvasDot = resolved === 'dark' ? 'rgba(232,234,237,0.09)' : 'rgba(18,21,28,0.1)'
+  const inCodebase = Boolean(codeServiceId && codeService)
 
   return (
     <InternalsFlowProvider value={flowCtx}>
-      <div className={`internals-flow${codeServiceId ? ' internals-flow--code' : ''}`}>
-        <div className="internals-flow__toolbar">
-          {codeServiceId && codeService ? (
+      <div
+        className={`internals-flow${inCodebase ? ' internals-flow--code' : ''}${
+          showEditor ? ' internals-flow--editor' : ''
+        }`}
+      >
+        <aside className="internals-flow__nav" aria-label="Inside playground tools">
+          {inCodebase && codeService ? (
             <>
-              <button
-                type="button"
-                className="internals-flow__back"
-                onClick={() => setCodeServiceId(null)}
-              >
-                ← Microservices
-              </button>
-              <strong className="internals-flow__focus">{codeService.name} codebase</strong>
-              <Button size="sm" variant="ghost" onClick={() => setShowEditor((v) => !v)}>
-                {showEditor ? 'Hide editor' : 'Edit structure'}
-              </Button>
+              <div className="internals-flow__nav-head">
+                <button
+                  type="button"
+                  className="internals-flow__back"
+                  onClick={() => {
+                    setCodeServiceId(null)
+                    setShowEditor(false)
+                  }}
+                >
+                  ← Microservices
+                </button>
+                <p className="internals-flow__nav-title">{codeService.name}</p>
+                <p className="internals-flow__nav-copy">
+                  Codebase canvas for folders · files · classes. Use Edit structure for the list
+                  editor.
+                </p>
+              </div>
+
+              <div className="internals-flow__nav-section">
+                <p className="internals-flow__nav-label">Tools</p>
+                <Button size="sm" variant="ghost" onClick={() => setShowEditor((v) => !v)}>
+                  {showEditor ? 'Hide structure editor' : 'Edit structure'}
+                </Button>
+              </div>
+
+              <div className="internals-flow__nav-section">
+                <p className="internals-flow__nav-label">Edge style</p>
+                <label className="internals-flow__kind internals-flow__kind--stack">
+                  <span className="internals-flow__sr">Edge style for new wires</span>
+                  <select
+                    value={edgeKind}
+                    onChange={(e) => setEdgeKind(e.target.value as InternalsEdgeKind)}
+                  >
+                    {EDGE_KIND_OPTIONS.map((o) => (
+                      <option key={o.kind} value={o.kind}>
+                        {o.label} — {o.hint}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <p className="internals-flow__nav-hint">
+                  New connections use this style. Click a label on the canvas to change an existing
+                  wire.
+                </p>
+              </div>
             </>
           ) : (
             <>
-              <form
-                className="internals-flow__add"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  addMicroservice()
-                }}
-              >
-                <input
-                  value={draftName}
-                  onChange={(e) => setDraftName(e.target.value)}
-                  placeholder="Name this service…"
-                  aria-label="New microservice name"
-                />
-                <Button size="sm" type="submit">
-                  Add microservice
-                </Button>
-              </form>
-              {internals.services.length === 0 ? (
-                <Button size="sm" variant="ghost" type="button" onClick={seedStarter}>
-                  Optional: 3 empty services
-                </Button>
-              ) : null}
-              <label className="internals-flow__kind">
-                Edge style
-                <select
-                  value={edgeKind}
-                  onChange={(e) => setEdgeKind(e.target.value as InternalsEdgeKind)}
+              <div className="internals-flow__nav-head">
+                <p className="internals-flow__nav-title">Microservices</p>
+                <p className="internals-flow__nav-copy">
+                  Add services here, pick how they talk, then connect them on the canvas.
+                </p>
+              </div>
+
+              <div className="internals-flow__nav-section">
+                <p className="internals-flow__nav-label">Add microservice</p>
+                <form
+                  className="internals-flow__add internals-flow__add--stack"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    addMicroservice()
+                  }}
                 >
+                  <input
+                    value={draftName}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    placeholder="Name this service…"
+                    aria-label="New microservice name"
+                  />
+                  <Button size="sm" type="submit">
+                    Add microservice
+                  </Button>
+                </form>
+                {internals.services.length === 0 ? (
+                  <Button size="sm" variant="ghost" type="button" onClick={seedStarter}>
+                    Optional: 3 empty services
+                  </Button>
+                ) : null}
+              </div>
+
+              <div className="internals-flow__nav-section">
+                <p className="internals-flow__nav-label">Edge style</p>
+                <label className="internals-flow__kind internals-flow__kind--stack">
+                  <span className="internals-flow__sr">Edge style for new wires</span>
+                  <select
+                    value={edgeKind}
+                    onChange={(e) => setEdgeKind(e.target.value as InternalsEdgeKind)}
+                  >
+                    {EDGE_KIND_OPTIONS.map((o) => (
+                      <option key={o.kind} value={o.kind}>
+                        {o.label} — {o.hint}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="internals-flow__legend internals-flow__legend--nav">
                   {EDGE_KIND_OPTIONS.map((o) => (
-                    <option key={o.kind} value={o.kind}>
-                      {o.label} — {o.hint}
-                    </option>
+                    <span
+                      key={o.kind}
+                      className={`internals-flow__legend-item internals-flow__legend-item--${o.kind}`}
+                    >
+                      {o.label}
+                    </span>
                   ))}
-                </select>
-              </label>
-              <Button size="sm" variant="ghost" onClick={() => setShowEditor((v) => !v)}>
-                {showEditor ? 'Hide list editor' : 'List editor'}
-              </Button>
+                </div>
+                <p className="internals-flow__nav-hint">
+                  Applies to the next wire you draw. Click an edge label to change it later.
+                </p>
+              </div>
+
+              <div className="internals-flow__nav-section">
+                <p className="internals-flow__nav-label">List editor</p>
+                <Button size="sm" variant="ghost" onClick={() => setShowEditor((v) => !v)}>
+                  {showEditor ? 'Hide list editor' : 'Open list editor'}
+                </Button>
+              </div>
             </>
           )}
-        </div>
 
-        <div className="internals-flow__workspace">
           {showEditor ? (
-            <aside className="internals-flow__editor">
+            <div className="internals-flow__nav-editor">
               <MicroserviceDesigner data={data} onChange={onChange} />
-            </aside>
+            </div>
           ) : null}
+        </aside>
 
+        <div className="internals-flow__stage">
           <div className="internals-flow__canvas">
-            {internals.services.length === 0 && !codeServiceId ? (
+            {internals.services.length === 0 && !inCodebase ? (
               <div className="internals-flow__empty">
-                <strong>Codebase playground</strong>
-                <p>
-                  Add microservices, connect them with animated edges, then open a service for its
-                  folder · file · class flow.
-                </p>
+                <strong>Empty playground</strong>
+                <p>Use the left navbar to add a microservice, then connect services on the canvas.</p>
               </div>
             ) : null}
             <ReactFlow
@@ -383,17 +450,6 @@ function InternalsFlowCanvas({ data, onChange }: Props) {
               <MiniMap pannable zoomable />
             </ReactFlow>
           </div>
-        </div>
-
-        <div className="internals-flow__legend">
-          {EDGE_KIND_OPTIONS.map((o) => (
-            <span
-              key={o.kind}
-              className={`internals-flow__legend-item internals-flow__legend-item--${o.kind}`}
-            >
-              {o.label}
-            </span>
-          ))}
         </div>
       </div>
 

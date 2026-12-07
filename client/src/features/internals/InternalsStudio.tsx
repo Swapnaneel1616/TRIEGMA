@@ -77,19 +77,6 @@ export function InternalsStudio({ nodeLabel, data, onChange, onExit }: Props) {
         </header>
 
         <div className="internals-studio__body internals-studio__body--flow">
-          <aside className="internals-studio__rail">
-            <p className="internals-studio__rail-title">Codebase flow</p>
-            <p className="internals-studio__rail-copy">
-              Services talk on a live canvas. Open one for folders · files · classes.
-            </p>
-            <ul className="internals-studio__tips">
-              <li>Connect with HTTP / async / SQL</li>
-              <li>
-                <strong>Open codebase</strong> for structure flow
-              </li>
-            </ul>
-          </aside>
-
           <section className="internals-studio__main internals-studio__main--flow">
             <InternalsFlow data={data} onChange={onChange} />
           </section>
