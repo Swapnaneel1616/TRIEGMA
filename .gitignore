@@ -80,6 +80,17 @@ apps/web/dist/
 # Generated fine-tune corpora (regenerate: node ai/agent/eval/generate-architect-dataset.mjs)
 ai/agent/eval/datasets/**/*.jsonl
 
+# External / downloaded training sources — data dumps stay local; keep docs/scripts
+ai/datasets/**
+!ai/datasets/README.md
+!ai/datasets/_download_hf.py
+!ai/datasets/**/*.md
+!ai/datasets/**/*.py
+
+# Third-party system-design dumps (move under ai/datasets/ or keep local only)
+ai/system-design-primer-master/
+ai/awesome-system-design-master/
+
 # Model / training artifacts (never commit)
 **/checkpoints/
 **/adapters/
