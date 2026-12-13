@@ -119,6 +119,7 @@ Not a single free-form ReAct bot as the product core.
 
 ## Quick links
 
+- **Full architecture & methods:** [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 - Runtime package: [`agent/triegma_agent/README.md`](./agent/triegma_agent/README.md)
 - Eval / datasets: [`agent/eval/README.md`](./agent/eval/README.md)
 - Train (optional / parked for V1 product path): [`agent/train/README.md`](./agent/train/README.md)

@@ -4,6 +4,8 @@ Modular **multi-agent** Python package for Triegma (microservice-style boundarie
 
 **Pattern:** Orchestrator–worker LangGraph + intent router + generator–judge + tool validation.
 
+Full design (patterns, methods, V1–V5): [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md).
+
 ## Layout
 
 | Package | Role |
