@@ -1,0 +1,14 @@
+# Triegma AI V1 — latest unpinned (pip install -U -r requirements.txt)
+# Requires Python >= 3.11
+
+langgraph
+langchain
+langchain-openai
+langchain-core
+langsmith
+openai
+pydantic
+python-dotenv
+PyYAML
+httpx
+typing_extensions

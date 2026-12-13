@@ -8,4 +8,4 @@ These folders were used before the Client / Server / AI split. Prefer:
 | `services/api`, `services/workers` | `server/api`, `server/workers` |
 | `services/agent` | `ai/agent` |
 
-You can delete `apps/`, `web/`, and `services/` once `client` runs cleanly.
+**Removed from the repo (safe delete):** `apps/`, `web/`, and `services/` — use `client/`, `server/`, and `ai/agent` only.

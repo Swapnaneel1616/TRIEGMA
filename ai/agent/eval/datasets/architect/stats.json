@@ -1,36 +1,88 @@
 {
-  "generatedAt": "2026-12-05T07:22:52.964Z",
-  "totalUnique": 3977,
-  "train": 3605,
-  "val": 372,
+  "generatedAt": "2026-12-08T04:22:18.506Z",
+  "target": 160000,
+  "quick": false,
+  "totalUnique": 147956,
+  "train": 132877,
+  "val": 15079,
   "skippedInvalid": 0,
+  "demos": 160,
+  "products": 40,
+  "stacks": [
+    "spring",
+    "go",
+    "python",
+    "nest"
+  ],
   "bySource": {
-    "repair": 3494,
-    "evolve_gold": 180,
-    "partial_repair": 303
+    "evolve_gold": 28000,
+    "interview_gold": 48000,
+    "repair": 64000,
+    "partial_repair": 7956
   },
   "byMode": {
-    "critique": 1949,
-    "evolve": 2028
+    "evolve": 60000,
+    "interview": 48000,
+    "critique": 39956
   },
-  "byDemo": {
-    "twitter-feed": 494,
-    "notifications": 494,
-    "pastebin": 427,
-    "public-api": 360,
-    "whatsapp": 494,
-    "uber-clone": 494,
-    "ecommerce": 427,
-    "netflix": 427,
-    "url-shortener": 360
+  "byProduct": {
+    "url-shortener": 4296,
+    "uber-clone": 5184,
+    "whatsapp": 5184,
+    "twitter-feed": 5184,
+    "netflix": 4644,
+    "ecommerce": 4644,
+    "pastebin": 4644,
+    "public-api": 4296,
+    "notifications": 5184,
+    "youtube": 5184,
+    "instagram": 5184,
+    "dropbox": 5184,
+    "ticketmaster": 5184,
+    "rate-limiter": 4296,
+    "web-crawler": 5184,
+    "distributed-cache": 4296,
+    "payment-system": 5184,
+    "metrics-monitoring": 5184,
+    "logging-system": 4644,
+    "job-scheduler": 5184,
+    "chat-gpt-gateway": 4836,
+    "google-docs": 5184,
+    "tinder": 3400,
+    "strava": 2208,
+    "yelp": 2160,
+    "ad-click": 2208,
+    "online-auction": 2208,
+    "live-comments": 2208,
+    "top-k": 2184,
+    "ip-gateway": 2160,
+    "local-delivery": 2208,
+    "online-chess": 2208,
+    "miro-board": 2208,
+    "news-aggregator": 2208,
+    "alert-system": 2208,
+    "delete-userdata": 2184,
+    "post-search": 2184,
+    "messenger-group": 2208,
+    "leetcode-judge": 2128,
+    "tutoring-marketplace": 1488
+  },
+  "byStack": {
+    "spring": 37455,
+    "go": 37159,
+    "python": 36711,
+    "nest": 36631
   },
   "byToTier": {
-    "cloud": 2827,
-    "dockerized": 1150
+    "dockerized": 56098,
+    "cloud": 75858,
+    "local": 16000
   },
-  "avgPatches": 6.32,
+  "avgPatches": 8.98,
   "paths": {
     "train": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\train.jsonl",
-    "val": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\val.jsonl"
+    "val": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\val.jsonl",
+    "trainSft": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\train.sft.jsonl",
+    "valSft": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\val.sft.jsonl"
   }
 }

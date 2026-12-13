@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-08T04:22:30.640Z",
+  "syntheticTrain": 132877,
+  "syntheticVal": 15079,
+  "externalTotal": 6997,
+  "externalTrain": 6266,
+  "externalVal": 731,
+  "mergedTrain": 139143,
+  "mergedVal": 15810,
+  "extCap": 25000,
+  "paths": {
+    "train": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\train.merged.sft.jsonl",
+    "val": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\val.merged.sft.jsonl"
+  },
+  "cerberusCopy": [
+    "train.merged.sft.jsonl",
+    "val.merged.sft.jsonl",
+    "stats.json",
+    "external.stats.json",
+    "merged.stats.json"
+  ]
+}

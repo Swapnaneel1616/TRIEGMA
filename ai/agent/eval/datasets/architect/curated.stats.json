@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-12-12T02:33:04.540Z",
+  "seed": 42,
+  "previousMerged": {
+    "train": 139143,
+    "val": 15810
+  },
+  "quotas": {
+    "train": {
+      "evolve": 3500,
+      "interview": 3000,
+      "critique": 2500,
+      "external": 1000
+    },
+    "val": {
+      "evolve": 350,
+      "interview": 300,
+      "critique": 250,
+      "external": 100
+    }
+  },
+  "scanned": {
+    "train": {
+      "evolve": 53862,
+      "interview": 43052,
+      "critique": 35963,
+      "unknown": 0
+    },
+    "val": {
+      "evolve": 6138,
+      "interview": 4948,
+      "critique": 3993,
+      "unknown": 0
+    }
+  },
+  "externalScan": {
+    "trainPreferred": 6733,
+    "trainOther": 264,
+    "valPreferred": 6733,
+    "valOther": 264
+  },
+  "curatedTrain": 10000,
+  "curatedVal": 1000,
+  "byModeTrain": {
+    "evolve": 3500,
+    "interview": 3000,
+    "critique": 2500,
+    "external": 1000,
+    "unknown": 0
+  },
+  "byModeVal": {
+    "evolve": 350,
+    "interview": 300,
+    "critique": 250,
+    "external": 100,
+    "unknown": 0
+  },
+  "approxStepsAtEffBatch16": 625,
+  "recommended": {
+    "MODEL_ID": "Qwen/Qwen3-8B",
+    "MAX_SEQ_LENGTH": 768,
+    "MAX_STEPS": 2000,
+    "NUM_EPOCHS": 1,
+    "note": "MAX_STEPS caps wall time; ~10k/16 ≈ 625 steps/epoch"
+  },
+  "paths": {
+    "train": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\train.curated.sft.jsonl",
+    "val": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\val.curated.sft.jsonl"
+  },
+  "cerberusCopy": [
+    "train.curated.sft.jsonl",
+    "val.curated.sft.jsonl",
+    "curated.stats.json"
+  ]
+}

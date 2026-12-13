@@ -2,23 +2,27 @@
 
 Raw corpora for Triegma Architect SFT conversion. **Not** the final chat JSONL — that lives in `ai/agent/eval/datasets/architect/`.
 
-This whole tree is gitignored.
+This tree is mostly gitignored (README + `*.py` / `*.md` scripts stay trackable).
 
 ## Layout
 
 | Path | Source | Use |
 |------|--------|-----|
-| `adr/adrs_parsed.jsonl` | ADR premise-recovery style parse (`context` / `decision` / `consequences`) | Tradeoff / interview-style briefs |
-| `adr/draft/` | [sa4s-serc/DRAFT](https://github.com/sa4s-serc/DRAFT) `Data/ADR-data` | Context→Decision pairs (`train`/`val`/`test`) |
-| `instruct/ai-system-design-instruct.jsonl` | HF `devpkprajapati/ai-system-design-instruct` | Long system-design walkthroughs |
-| `architectures/technical-architectures-large.sample-50k.jsonl` | HF `ajibawa-2023/Technical-Architectures-Large` (50k sample) | Mermaid graph → Triegma GraphPatch |
+| `adr/` | Parsed ADRs + DRAFT `ADR-data` | Tradeoff / decision spice |
+| `instruct/` | HF `devpkprajapati/ai-system-design-instruct` | Long design briefs |
+| `architectures/` | HF Technical-Architectures-Large **50k sample** | Filtered Mermaid → graphs |
+| `primer/system-design-primer-master/` | donnemartin/system-design-primer | Classic interview solutions |
+| `awesome/awesome-system-design-master/` | linnykoleh/awesome-system-design | 36 solutions + playbook |
 
-## Licenses
-
-Respect each upstream license (CC BY / dataset cards / ADR source repos). Attribute when publishing derivatives.
-
-## Regenerate HF exports
+## Rebuild HF exports
 
 ```powershell
 py ai/datasets/_download_hf.py
+```
+
+## Convert into SFT
+
+```powershell
+node ai/agent/eval/convert-external-sources.mjs
+node ai/agent/eval/merge-finetune-corpus.mjs
 ```

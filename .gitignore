@@ -1,8 +1,12 @@
-# Dependencies
+# =============================================================================
+# Triegma — root .gitignore
+# =============================================================================
+
+# ----- Dependencies -----
 node_modules/
 **/node_modules/
 
-# Builds & caches
+# ----- Builds & caches -----
 dist/
 dist-ssr/
 build/
@@ -12,8 +16,10 @@ out/
 *.tsbuildinfo
 **/.vite/
 
-# Logs
+# ----- Logs -----
 logs/
+**/logs/**
+!**/logs/.gitkeep
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -21,7 +27,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Env & secrets
+# ----- Env & secrets (never commit) -----
 .env
 .env.*
 !.env.example
@@ -30,7 +36,7 @@ lerna-debug.log*
 credentials.json
 **/secrets/
 
-# OS / editor
+# ----- OS / editor -----
 .DS_Store
 Thumbs.db
 Desktop.ini
@@ -44,62 +50,97 @@ Desktop.ini
 *.sln
 *.sw?
 
-# Test / coverage
+# ----- Test / coverage -----
 coverage/
 .nyc_output/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
 playwright-report/
 test-results/
 
-# Local / temp
+# ----- Local / temp -----
 *.local
 .tmp/
 tmp/
 temp/
 .temp/
 
-# Packaging artifacts
+# ----- Packaging -----
 *.tgz
 *.zip
+*.egg-info/
+.eggs/
+*.whl
 
-# macOS junk / extracted pack noise
+# ----- macOS junk -----
 __MACOSX/
 **/__MACOSX/
 
-# Legacy duplicate apps (migrated → client / server / ai)
-# Safe to delete locally once you no longer need them
+# ----- Legacy trees (migrated → client / server / ai) -----
 web/node_modules/
 web/dist/
 apps/web/node_modules/
 apps/web/dist/
 
-# Optional: ignore entire legacy trees after confirming client works
-# web/
-# apps/
-# services/
+# ----- Python -----
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+**/.venv/
+venv/
+ENV/
+.envrc
+.ipynb_checkpoints/
+.python-version
 
-# Generated fine-tune corpora (regenerate: node ai/agent/eval/generate-architect-dataset.mjs)
+# Agent runtime local artifacts
+ai/agent/triegma_agent/logs/**
+!ai/agent/triegma_agent/logs/.gitkeep
+ai/agent/triegma_agent/**/usage.jsonl
+ai/agent/.venv/
+
+# ----- Fine-tune corpora (regenerate via ai/agent/eval/*.mjs) -----
 ai/agent/eval/datasets/**/*.jsonl
+!ai/agent/eval/datasets/**/stats.json
+!ai/agent/eval/datasets/**/*.stats.json
+!ai/agent/eval/datasets/**/README.md
 
-# External / downloaded training sources — data dumps stay local; keep docs/scripts
+# ----- External / downloaded training sources -----
 ai/datasets/**
 !ai/datasets/README.md
 !ai/datasets/_download_hf.py
 !ai/datasets/**/*.md
 !ai/datasets/**/*.py
 
-# Third-party system-design dumps (move under ai/datasets/ or keep local only)
 ai/system-design-primer-master/
 ai/awesome-system-design-master/
+ai/**/system-design-primer-master/**
+ai/**/awesome-system-design-master/**
 
-# Model / training artifacts (never commit)
+# ----- Model / training weight dumps (never commit) -----
+# NOTE: Do NOT use a blanket **/adapters/ rule — that would ignore
+# ai/agent/triegma_agent/adapters/ (Python LLM gateway package).
 **/checkpoints/
-**/adapters/
 **/lora/
-**/outputs/
+ai/agent/train/.venv/
+ai/agent/train/outputs/
+ai/agent/train/**/outputs/
 *.safetensors
-*.bin
 *.gguf
+# Torch / HF weight dumps (keep excluding train outputs; not source .py)
 *.pt
 *.pth
+!**/site-packages/**
+
 wandb/
 runs/
+mlruns/
+
+# Hugging Face / local model caches
+.cache/huggingface/
+**/huggingface/hub/

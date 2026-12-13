@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-08T04:22:21.042Z",
+  "total": 6997,
+  "bySource": {
+    "adr": 4565,
+    "mermaid_filtered": 2168,
+    "instruct": 60,
+    "awesome_solutions": 180,
+    "primer": 24
+  },
+  "path": "D:\\Projects\\Triegma\\ai\\agent\\eval\\datasets\\architect\\external.sft.jsonl",
+  "caps": {
+    "MAX_ADR": 8000,
+    "MAX_MERMAID": 12000,
+    "MAX_AWESOME": 2000,
+    "MAX_INSTRUCT": 500,
+    "MAX_NODES": 22
+  }
+}
