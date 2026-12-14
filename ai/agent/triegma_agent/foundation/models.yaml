@@ -1,0 +1,15 @@
+models:
+  luna: gpt-6-luna
+  sol: gpt-6.2-sol
+  astra: gpt-6.3-astra
+
+routes:
+  intake: luna
+  advisor: sol
+  explainer: luna
+
+
+pricing_per_mtok:
+  gpt-6-luna: {input: 0.10, output: 0.50}
+  gpt-6.2-sol: {input: 2.00, output: 10.00}
+  gpt-6.3-astra: {input: 8.00, output: 40.00}
