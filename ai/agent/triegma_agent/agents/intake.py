@@ -4,13 +4,11 @@ from __future__ import annotations
 
 from triegma_agent.adapters.llm import chat
 from triegma_agent.foundation.state import AgentState
+from triegma_agent.prompts import load_prompt
 
 
-_SYSTEM = """You are Triegma Intake.
-Given the user's message, reply with EXACTLY two lines:
-INTENT: <one of: advise | clarify | other>
-BRIEF: <one short sentence summarizing what they want>
-No other text."""
+_SYSTEM = load_prompt("intake")
+
 
 
 def intake_node(state:AgentState) -> dict:
