@@ -1,3 +1,9 @@
+"""LLM adapters for the triegma Agent
+    Providing a function for calling LLM for one graph node
+    and logging the usage also to a file
+    usage file will be in the logs directory
+    
+"""
 from __future__ import annotations
 
 import json
