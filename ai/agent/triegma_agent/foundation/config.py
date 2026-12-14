@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 
 #Foundation/-> triegma_agent/ -> agent/ -> ai
 __AI_ROOT = Path(__file__).resolve().parents[3]
-_MODELS_PATH = Path(__file__).resolve().parents / "models.yaml"
+_MODELS_PATH = Path(__file__).resolve().parent / "models.yaml"
 
 _models_cfg : dict[str, Any] | None = None
 
@@ -27,7 +27,7 @@ def load_env() -> None:
 
 def models_config() -> dict[str, Any]:
     """Parse models.yaml (cached after first read)"""
-    global __models_cfg
+    global _models_cfg
     if _models_cfg is None:
         with _MODELS_PATH.open(encoding="utf-8") as f:
             _models_cfg = yaml.safe_load(f) or {}
@@ -55,7 +55,7 @@ def model_for(node: str)-> str:
 
 def pricing_for(model_id: str)-> dict[str, float]:
     """Return {input, output} $/Mtokens for a model id """
-    raw = models_config().get("pricing", {}).get(model_id) or {}
+    raw = models_config().get("pricing_per_mtok", {}).get(model_id) or {}
     return {
         "input": float(raw.get("input", 0.0)),
         "output": float(raw.get("output", 0.0)),
