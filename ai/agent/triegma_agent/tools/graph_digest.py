@@ -2,8 +2,7 @@
 Matches the Typescript contracts in index.ts 
 -ArchitectureGraph -> {nodes , edges}
 -GraphDigest -> {tierGuess , nodes , edges , stats , warnings}
-"""
-"""
+
 Making sure the LLM gets the json format cleanly since while sending the Json from the UI will have noise
 And we dont want to deal with the noise in the LL and increase the token usage
 """

@@ -1,0 +1,67 @@
+{
+    "nodes": [
+      {
+        "id": "web-1",
+        "type": "archNode",
+        "position": { "x": 80, "y": 120 },
+        "data": {
+          "catalogId": "react",
+          "label": "Storefront Web",
+          "category": "frontend",
+          "topic": "frontend"
+        }
+      },
+      {
+        "id": "api-1",
+        "type": "archNode",
+        "position": { "x": 380, "y": 120 },
+        "data": {
+          "catalogId": "fastapi",
+          "label": "Orders API",
+          "category": "backend",
+          "topic": "backend"
+        }
+      },
+      {
+        "id": "db-1",
+        "type": "archNode",
+        "position": { "x": 700, "y": 120 },
+        "data": {
+          "catalogId": "postgres",
+          "label": "Orders DB",
+          "category": "backend",
+          "topic": "backend",
+          "database": {
+            "engine": "postgres",
+            "partitioning": "none",
+            "replication": "none"
+          }
+        }
+      },
+      {
+        "id": "worker-1",
+        "type": "archNode",
+        "position": { "x": 380, "y": 320 },
+        "data": {
+          "catalogId": "worker",
+          "label": "Notification Worker",
+          "category": "backend",
+          "topic": "backend"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "web-1",
+        "target": "api-1",
+        "data": { "kind": "http" }
+      },
+      {
+        "id": "e2",
+        "source": "api-1",
+        "target": "db-1",
+        "data": { "kind": "sql" }
+      }
+    ]
+  }
