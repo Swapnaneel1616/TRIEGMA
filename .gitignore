@@ -144,3 +144,31 @@ mlruns/
 # Hugging Face / local model caches
 .cache/huggingface/
 **/huggingface/hub/
+
+# ----- Scratch / notebooks / local agent noise -----
+**/*.ipynb
+!**/*.ipynb.example
+**/test.ipynb
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Editor / OS junk
+*.bak
+*~
+*.orig
+.cursor/
+
+# Raw recordings (keep compressed demos under docs/demo/)
+docs/demo/raw/
+*.mov
+*.MOV
+
+# Python / tool caches (reinforce)
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+*.pyc
+
+# Accidental large dumps
+**/agent-tools/
+**/*.egg-info/
