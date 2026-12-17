@@ -14,10 +14,15 @@ def advisor_node(state:AgentState) -> dict:
 
     brief = (state.get("brief") or "").strip()
     message = (state.get("message") or "").strip()
+    #V1.2 -> Librarian 
+    digest_text = (state.get("digest_text") or "No canvas graph attached. ").strip()
     run_id = state.get("run_id")
 
-    user = f"Brief: {brief}\n\nOriginal message: {message}"
-
+    user = (
+        f"Brief: {brief}\n\n"
+        f"Original message: {message}\n\n"
+        f"Graph digest:\n{digest_text}"
+    )
     text , record = chat(
         "advisor",
         system = _SYSTEM,
