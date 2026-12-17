@@ -1,16 +1,21 @@
 # Product-flow frame sequence
 
-Captured from the live client (`localhost:5173`) for README / demo use.
+Live client captures (`localhost:5173`) for the root README gallery.
 
 | # | File | Screen |
 |---|------|--------|
 | 01 | `01-home.png` | Home / Enter Triegma |
 | 02 | `02-workspaces.png` | Workspaces list |
-| 03 | `03-board-cloud.png` | Demo board — Cloud version |
-| 04 | `04-board-local.png` | Same board — Local version |
-| 05 | `05-design-your-way.png` | Design your way drawer |
-| 06 | `06-triegmabot-chat.png` | TriegmaBot chat open |
-| 07 | `07-product-flow-cover.png` | `product-flow.html` cover artboard |
-| 08 | `08-product-flow-map.png` | Primary flow map artboard |
+| 03 | `03-board-cloud.png` | Demo board — Cloud |
+| 04 | `04-board-local.png` | Same board — Local |
+| 05 | `05-inner-architecture.png` | Inside Checkout API — microservices |
+| 06 | `06-triegmabot-on-board.png` | Inner board + TriegmaBot open |
 
-Animated walkthrough (frames 01–06): [`../triegma-product-flow.gif`](../triegma-product-flow.gif)
+Design artboards (not in public README gallery):
+
+| # | File | Screen |
+|---|------|--------|
+| 07 | `07-product-flow-cover.png` | `product-flow.html` cover |
+| 08 | `08-product-flow-map.png` | Primary flow map |
+
+README closer: [`../triegma-bot-promo.mp4`](../triegma-bot-promo.mp4)

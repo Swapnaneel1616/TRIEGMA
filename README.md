@@ -15,45 +15,49 @@ Design microservice architectures on a Figma-like board, break APIs into real se
 
 ## See it in action
 
-### Product flow (interactive)
+Product flow — entry → board → versions → **inner microservices** → TriegmaBot. One screen per step.
 
-The live walkthrough of how Triegma works end-to-end (board → versions → design internals → AI consent):
+### 1 · Enter Triegma
 
-1. Start the client: `npm run dev`
-2. Open **[Triegma v1 Product Flow](http://localhost:5173/design/Triegma-v1-Product-Flow.html)**
+![Home](docs/demo/frames/01-home.png)
 
-Source: [`design/Triegma-v1-Product-Flow.html`](design/Triegma-v1-Product-Flow.html)
+### 2 · Pick a workspace
 
-### UI walkthrough
+![Workspaces](docs/demo/frames/02-workspaces.png)
 
-![Triegma product flow](docs/demo/triegma-product-flow.gif)
+### 3 · Board — Cloud version
 
-Home → Workspaces → Board (Cloud / Local) → Design your way → TriegmaBot · [frame stills](docs/demo/frames/)
+![Board Cloud](docs/demo/frames/03-board-cloud.png)
 
-### TriegmaBot promo
+### 4 · Flip versions — Local
 
-<video src="docs/demo/triegma-bot-promo.mp4" controls width="720"></video>
+![Board Local](docs/demo/frames/04-board-local.png)
 
-[Open promo video](docs/demo/triegma-bot-promo.mp4) · brand / mood clip for the co-pilot USP
+### 5 · Inside an API — microservices architecture
 
-### Journey (one loop)
+Open a node → Design your way. Cart · Order · Payment · Inventory, HTTP + ASYNC edges, codebase hooks.
 
-```text
-Home
-  → Workspaces (demo boards or new)
-    → Board (palette + canvas + versions)
-      → Design your way (microservices inside an API)
-        → TriegmaBot (advise / critique / evolve / repair)
-          → You Accept GraphPatch  →  canvas updates
-```
+![Inner architecture](docs/demo/frames/05-inner-architecture.png)
 
-| Step | What happens |
-|------|----------------|
-| **Draw** | Drag services, wire http/sql/cache/async edges |
-| **Develop** | Open an API → microservices, DB, attachments |
-| **Versions** | Local → Dockerized → Cloud (or your own version names) |
-| **TriegmaBot** | Reads digest when the board has nodes; skips digest when empty |
-| **Consent** | Proposals only — never silent-apply |
+### 6 · TriegmaBot on the canvas
+
+Ask about edges, versions, or what’s missing — coaching grounded in *this* board.
+
+![TriegmaBot on board](docs/demo/frames/06-triegmabot-on-board.png)
+
+---
+
+### TriegmaBot — incoming
+
+Architecture co-pilot for your canvas. **Advise · critique · evolve · repair** — patches land only when you **Accept**.
+
+<p align="center">
+  <video src="docs/demo/triegma-bot-promo.mp4" controls width="720"></video>
+</p>
+
+<p align="center"><em>Something big is landing on the board.</em> · <a href="docs/demo/triegma-bot-promo.mp4">Open promo</a></p>
+
+Live artboards (optional): `npm run dev` → [Product Flow](http://localhost:5173/design/Triegma-v1-Product-Flow.html) · [frame stills](docs/demo/frames/)
 
 ---
 
