@@ -42,3 +42,7 @@ class AgentState(TypedDict, total = False):
 
     graph: dict[str , Any]
     mode: str
+
+    #Librarian outputs
+    digest: dict[str, Any]
+    digest_text: str
