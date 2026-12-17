@@ -58,66 +58,101 @@ Interview / free chat = later versions.
 
 **Package style:** modular monolith — microservice-style folders (`agents`, `adapters`, `engine`, …), **one process** in V1. True split deployables come later if needed.
 
-### 2.2 Topology
+### 2.2 Topology (high level)
+
+Intake is the front door. A **router** then selects a **context flow** (board / greenfield / codebase / chat). Specialist workers (Librarian, Advisor, Critic, Architect, Judge, Explainer) run only on the edges that need them. Board Librarian is **not** unconditional.
 
 ```text
-                    ┌────────────┐
-                    │   START    │
-                    └─────┬──────┘
-                          ▼
-                    ┌────────────┐
-                    │   Intake   │  intent + brief
-                    └─────┬──────┘
-                          ▼
-                 ┌──────────────────┐
-                 │ Context Librarian│  graph digest (V1.2+)
-                 └────────┬─────────┘
-                          ▼
-                 ┌──────────────────┐
-                 │ Complexity /     │  model tier (V1.6+)
-                 │ Intent Router    │
-                 └────────┬─────────┘
-          ┌───────────────┼───────────────┐
-          ▼               ▼               ▼
-     advise path    critique path   evolve/repair
-          │               │               │
-          ▼               ▼               ▼
-      ┌───────┐      ┌───────┐       ┌────────┐
-      │Advisor│      │Critic │       │ Critic │
-      └───┬───┘      └───┬───┘       └───┬────┘
-          │              ▼               ▼
-          │         ┌───────┐       ┌─────────┐
-          │         │Advisor│       │Architect│
-          │         └───┬───┘       └────┬────┘
-          └──────┬──────┘                │
-                 ▼                       ▼
-        ┌────────────────┐    ┌────────────────────┐
-        │ Tradeoffs (opt)│    │ Patch Validator    │  pure Python
-        └────────┬───────┘    └─────────┬──────────┘
-                 │                      ▼
-                 │            ┌────────────────────┐
-                 │            │ Guardrails         │
-                 └────────────┴─────────┬──────────┘
-                                        ▼
-                              ┌────────────────────┐
-                              │ Judge (LLM-as-judge)│
-                              └─────────┬──────────┘
-                         pass / revise (max 2)
-                                        ▼
-                              ┌────────────────────┐
-                              │ Explainer          │
-                              └─────────┬──────────┘
-                                        ▼
-                              Usage report + END
+START → Intake (intent + brief)
+          │
+          ▼
+     Context + Intent Router   (has_board? has_codebase? mode?)
+          │
+          ├── Flow D (other) ──────────────▶ Explainer → END
+          ├── Flow A (has board) ──────────▶ Librarian → Critic|Advisor
+          │                                      │
+          │                         (V1.4+) Architect + validator + guardrails
+          │                                      │
+          ├── Flow B (empty / build) ──────▶ Advisor | Guided Build (V2)
+          │                                      │
+          └── Flow C (codebase, later) ────▶ Repo Librarian → Architect
+                                                 │
+                                                 ▼
+                              Judge (V1.5+) → Explainer → Usage + END
 ```
 
-### 2.3 Control principles
+### 2.3 Context flows (production routing model)
+
+Triegma AI does **not** always run board Librarian. Empty boards must **not** enter `graph_digest` (do not “digest to false”). Codebase upload and greenfield build are **separate edges**, not special cases inside `tools/graph_digest.py`.
+
+| Flow ID | Trigger | Call board Librarian? | Primary path | Ships |
+|---------|---------|------------------------|--------------|-------|
+| **A — Board-grounded** | Canvas has ≥1 node | **Yes** (`graph_digest`) | intake → librarian → critic \| advisor → explainer | V1.2–V1.3 |
+| **B — Greenfield / build diagram** | Empty or missing board + design ask | **No** | intake → advisor (V1) → guided_build / architect (V2+) → explainer | V1.3 text; V2 HITL |
+| **C — Codebase → diagram** | User uploaded a repo / codebase | **No** (uses **repo_librarian**) | intake → repo_librarian → architect → explainer | V2–V4 |
+| **D — Lightweight chat** | intent = `other` | **No** | intake → explainer | V1.3 |
+
+```text
+START → intake
+          │
+          ├─ intent == other ──────────────────────────────▶ explainer → END   (Flow D)
+          │
+          ├─ has_board (len(nodes) > 0) ───────────────────▶ librarian
+          │                                                     │
+          │                     mode critique|repair ──────────▶ critic ──┐
+          │                     mode advise|evolve|clarify ────▶ advisor ─┤
+          │                                                               ▼
+          │                                                         explainer → END   (Flow A)
+          │
+          ├─ has_codebase (future) ────────────────────────▶ repo_librarian
+          │                                                     └─▶ architect → explainer → END   (Flow C)
+          │
+          └─ no board + build/advise ─────────────────────▶ advisor | guided_build
+                                                                └─▶ (architect / GraphPatch later) → explainer → END   (Flow B)
+```
+
+**Modes are a second axis** (orthogonal to context flows):
+
+| Mode | Meaning | Typical flow |
+|------|---------|--------------|
+| `advise` | What’s better / how to design | A or B |
+| `critique` | What’s wrong / risky | A (preferred) |
+| `evolve` | Migrate tiers / versions | A → later Architect |
+| `repair` | Fix missing / broken pieces | A → later Architect |
+
+CLI/UI may pass `--mode` / `mode` to override Intake’s guess. Intake still writes `intent` + `brief`.
+
+#### Guided Build (Flow B — V2+)
+
+When the user asks to build a diagram from requirements with an empty canvas:
+
+- Do **not** dump one “optimal” full board in one shot.
+- Use **HITL step-by-step decisions** (LangGraph `interrupt`).
+- Each decision offers options (e.g. Postgres vs Mongo) with a short **tradeoff `(i)` popup** tailored to the problem statement.
+- On Accept of an option, apply that option’s `GraphPatch` ops (after validator) so the canvas grows one decision at a time.
+
+#### Codebase → diagram (Flow C — V2+)
+
+- Input: repo snapshot / upload / MCP-scoped workspace (tenant-isolated).
+- Agent: `repo_librarian` (inventory services, entrypoints, datastores, queues) — **not** `tools/graph_digest.py`.
+- Output: ArchitectProposal + `GraphPatch` preview; user Accept applies to canvas.
+
+#### Librarian scope (explicit)
+
+| Component | Responsibility | Non-goals |
+|-----------|----------------|-----------|
+| `tools/graph_digest.py` | Deterministic board → digest (nodes, edges, stats, warnings) | Version-name tier guessing; RAG; reading source code |
+| `agents/librarian.py` | Run digest when Flow A is selected; write `digest` / `digest_text` | Required LLM for V1; inventing missing services |
+| `repo_librarian` (future) | Codebase inventory for Flow C | Parsing React Flow JSON |
+
+### 2.4 Control principles
 
 1. **Engine owns edges** — agents do not call each other.
 2. **Adapters own I/O** — agents never call OpenAI directly.
 3. **Tools are deterministic** — validation is code, not “trust the model.”
 4. **Hard caps** — max revises, max patches, max cost/run (when enabled).
 5. **Human consent** — proposals only until the UI accepts patches (V2+).
+6. **Context before cost** — skip Librarian / RAG / MCP when there is nothing to gather.
 
 ---
 
@@ -239,17 +274,18 @@ Also available when useful: `gpt-6.1-terra`, `gpt-6.2-astra`. Prefer **config**,
 
 ## 6. Agent roster (in depth)
 
-| Agent | Responsibility | Typical model tier |
-|-------|----------------|--------------------|
-| **Intake** | Intent + brief; sanitize | Luna |
-| **Librarian** | Graph digest, inventory, gaps | Luna / Terra |
-| **Advisor** | What’s better; tradeoffs | Sol (Astra if hard) |
-| **Critic** | Risks, SPOFs, missing pieces | Sol |
-| **Architect** | ArchitectProposal + GraphPatches | Sol → Astra on escalate |
-| **Alternatives** (optional) | Competing designs | Sol |
-| **Judge** | Rubric accept/revise | Astra (or Sol in cheap eval mode) |
-| **Explainer** | Human-facing summary | Luna / Sol |
-| **Usage** | Aggregate meters | Code |
+| Agent | Flow | Responsibility | Typical model tier |
+|-------|------|----------------|--------------------|
+| **Intake** | All | Intent + brief; sanitize; front door | Luna |
+| **Librarian** | **A only** | Board digest via `graph_digest`; skip if no nodes | Code ($0) / Luna if needed |
+| **Repo Librarian** | **C only** (later) | Codebase inventory for diagram generation | Luna / Sol |
+| **Advisor** | A, B | What’s better; tradeoffs; greenfield if no digest | Sol (Astra if hard) |
+| **Critic** | A (critique/repair) | Risks, SPOFs, missing pieces (prefer board-grounded) | Sol |
+| **Architect** | A / B / C (V1.4+) | ArchitectProposal + GraphPatches | Sol → Astra on escalate |
+| **Alternatives** (optional) | A, B | Competing designs | Sol |
+| **Judge** | Post-proposal | Rubric accept/revise | Astra (or Sol in cheap eval mode) |
+| **Explainer** | All | Human-facing summary | Luna / Sol |
+| **Usage** | All | Aggregate meters | Code |
 
 ---
 
@@ -275,15 +311,15 @@ Also available when useful: `gpt-6.1-terra`, `gpt-6.2-astra`. Prefer **config**,
 |------|------------|
 | **V1.0** | Env + LangSmith + modes locked |
 | **V1.1** | `intake → advisor → explainer` + usage + traces |
-| **V1.2** | Librarian + fixtures; grounded advice |
-| **V1.3** | Router + critic; all four modes |
-| **V1.4** | Architect + validator + guardrails |
+| **V1.2** | Board digest tool + fixtures; optional `--graph` grounded advice (bridge; Librarian may still be linear) |
+| **V1.3** | **Conditional** router: Flows A / B / D + Critic; Librarian **only** if `has_board`; four modes |
+| **V1.4** | Architect + validator + guardrails (Flow A evolve/repair; Flow B patches) |
 | **V1.5** | Judge + revise ≤ 2 |
 | **V1.6** | Cache + complexity routing + budget |
 | **V1.7** | Mini eval harness |
 | **V1.8** | Checklist → **V1 complete** |
 
-**Out of V1:** full interview, RAG, best-of-N, React wiring required, fine-tune required.
+**Out of V1:** full Guided Build HITL, codebase→diagram (Flow C), RAG, best-of-N, React wiring required, fine-tune required.
 
 ### V2 — Product integration
 
@@ -291,12 +327,13 @@ Also available when useful: `gpt-6.1-terra`, `gpt-6.2-astra`. Prefer **config**,
 
 - FastAPI (or Go → Python): `POST /agent/run`
 - React TriegmaBot: advice + patch Accept/Reject
+- **Flow B Guided Build:** step-by-step decisions + tradeoff `(i)` popups (HITL `interrupt`)
+- Start **Flow C** (codebase → diagram) via `repo_librarian` + MCP (tenant-isolated)
 - RAG over catalog / guides
-- HITL interrupts
 - Best-of-N on hard evolve
 - Dev/prod LangSmith projects
 
-**Exit:** Board demo — ask → accept → canvas updates.
+**Exit:** Board demo — ask → accept → canvas updates; guided empty-board build works.
 
 ### V3 — Reliability & depth
 
@@ -355,8 +392,8 @@ V5  Brain is a platform
 ### 9.3 Request/response shape (target)
 
 ```text
-Request:  { run_id?, message, graph, tier, mode? }
-Response: { run_id, intent, user_reply, advice?, critique?, proposal?, judge?, usage[] }
+Request:  { run_id?, message, graph?, codebase_ref?, mode?, tier? }
+Response: { run_id, intent, flow?, user_reply, advice?, critique?, proposal?, decision_step?, judge?, usage[] }
 ```
 
 `proposal.patches` align with `GraphPatch` in `@triegma/shared`.
@@ -388,18 +425,20 @@ Response: { run_id, intent, user_reply, advice?, critique?, proposal?, judge?, u
 | Gate | Signal |
 |------|--------|
 | V1.1 | CLI advice + usage + LangSmith trace |
+| V1.2 | `--graph` grounded advise; digest warnings surface in reply |
+| V1.3 | Conditional Librarian (Flow A only); Critic; Flows B/D |
 | V1.8 | All four modes; validator; judge; evals smoke-green |
-| V2 | Accept patch on board updates canvas |
+| V2 | Accept patch on board; Guided Build `(i)` popups; start Flow C |
 | V3 | CI eval threshold holds across prompt changes |
 
 ---
 
 ## 13. Document maintenance
 
-When you change orchestration, modes, or model policy:
+When you change orchestration, modes, context flows, or model policy:
 
-1. Update this file.
+1. Update this file (especially §2.3 Context flows).
 2. Update `foundation/models.yaml` IDs from current OpenAI docs.
-3. Keep package READMEs in sync with real folders.
+3. Keep package READMEs (`engine`, `tools`, `agents`) in sync with real folders.
 
-**Status:** Design locked for V1; implementation starts at **V1.1** (`forge` + intake/advisor/explainer + `adapters/llm`).
+**Status:** V1.2 grounded advise works (`forge --graph`); V1.3 targets conditional Flows A/B/D + Critic. Design for Flows B Guided Build + C codebase→diagram locked for V2+.

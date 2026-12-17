@@ -6,9 +6,11 @@ Shared primitives for the agent runtime.
 
 | File | Purpose |
 |------|---------|
-| `state.py` | LangGraph `AgentState` (message, intent, advice, usage, …) |
+| `state.py` | LangGraph `AgentState` (message, intent, advice, critique, graph, digest, digest_text, usage, …) |
 | `config.py` | Load `ai/.env` + `models.yaml` |
-| `models.yaml` | Model IDs (Luna / Sol / Astra) + routes + optional pricing |
+| `models.yaml` | Model IDs (Luna / Sol / Astra) + per-node routes + optional pricing |
+
+`graph` / `digest` / `digest_text` are used on **Flow A** (board attached). Empty or missing `graph` means skip board Librarian (Flows B/D).
 
 ## Future
 

@@ -4,6 +4,8 @@ Modular **multi-agent** Python package for Triegma (microservice-style boundarie
 
 **Pattern:** Orchestrator–worker LangGraph + intent router + generator–judge + tool validation.
 
+**Context flows:** Librarian only when the canvas has nodes (Flow A). Greenfield build (B), codebase→diagram (C, later), and chat-only (D) are separate edges — see [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §2.3.
+
 Full design (patterns, methods, V1–V5): [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md).
 
 ## Layout
@@ -38,7 +40,11 @@ Full design (patterns, methods, V1–V5): [`../../ARCHITECTURE.md`](../../ARCHIT
 ```powershell
 cd ai/agent
 .\.venv\Scripts\Activate.ps1
-python -m triegma_agent.forge "What's better for this design?"
+$env:PYTHONPATH = (Get-Location).Path
+# Text-only / greenfield (Flow B)
+python -m triegma_agent.forge "Design a scalable URL shortener from scratch"
+# Board-grounded (Flow A)
+python -m triegma_agent.forge "What is missing or risky in my current architecture?" --graph triegma_agent/scenarios/fixtures/sample_board.json
 ```
 
 ## Frontend / backend later
