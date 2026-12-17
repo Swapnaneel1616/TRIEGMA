@@ -15,35 +15,49 @@ Design microservice architectures on a Figma-like board, break APIs into real se
 
 ## See it in action
 
-Product flow — entry → board → versions → **inner microservices** → TriegmaBot. One screen per step.
+Live product flow — **separate short clips** (click a poster to play). Entry → board → versions → **inner microservices** → TriegmaBot.
+
+> GitHub README doesn’t embed HTML video players. Click the image → opens the `.mp4`. Stills live in [`docs/demo/frames/`](docs/demo/frames/).
 
 ### 1 · Enter Triegma
 
-![Home](docs/demo/frames/01-home.png)
+[![Enter Triegma](docs/demo/frames/01-home.png)](docs/demo/clips/flow-01-home.mp4)
+
+[Play clip](docs/demo/clips/flow-01-home.mp4)
 
 ### 2 · Pick a workspace
 
-![Workspaces](docs/demo/frames/02-workspaces.png)
+[![Workspaces](docs/demo/frames/02-workspaces.png)](docs/demo/clips/flow-02-workspaces.mp4)
 
-### 3 · Board — Cloud version
+[Play clip](docs/demo/clips/flow-02-workspaces.mp4)
 
-![Board Cloud](docs/demo/frames/03-board-cloud.png)
+### 3 · Board — Local
 
-### 4 · Flip versions — Local
+[![Board Local](docs/demo/frames/03-board-local.png)](docs/demo/clips/flow-03-board-local.mp4)
 
-![Board Local](docs/demo/frames/04-board-local.png)
+[Play clip](docs/demo/clips/flow-03-board-local.mp4)
+
+### 4 · Flip versions — Cloud
+
+[![Board Cloud](docs/demo/frames/04-board-cloud.png)](docs/demo/clips/flow-04-board-cloud.mp4)
+
+[Play clip](docs/demo/clips/flow-04-board-cloud.mp4)
 
 ### 5 · Inside an API — microservices architecture
 
-Open a node → Design your way. Cart · Order · Payment · Inventory, HTTP + ASYNC edges, codebase hooks.
+Open a node → **Go inside**. Cart · Order · Payment · Inventory, HTTP + ASYNC edges, codebase hooks.
 
-![Inner architecture](docs/demo/frames/05-inner-architecture.png)
+[![Inner architecture](docs/demo/frames/05-inner-architecture.png)](docs/demo/clips/flow-05-inner-architecture.mp4)
+
+[Play clip](docs/demo/clips/flow-05-inner-architecture.mp4)
 
 ### 6 · TriegmaBot on the canvas
 
 Ask about edges, versions, or what’s missing — coaching grounded in *this* board.
 
-![TriegmaBot on board](docs/demo/frames/06-triegmabot-on-board.png)
+[![TriegmaBot on board](docs/demo/frames/06-triegmabot-on-board.png)](docs/demo/clips/flow-06-triegmabot.mp4)
+
+[Play clip](docs/demo/clips/flow-06-triegmabot.mp4)
 
 ---
 
@@ -51,13 +65,11 @@ Ask about edges, versions, or what’s missing — coaching grounded in *this* b
 
 Architecture co-pilot for your canvas. **Advise · critique · evolve · repair** — patches land only when you **Accept**.
 
-<p align="center">
-  <video src="docs/demo/triegma-bot-promo.mp4" controls width="720"></video>
-</p>
+<p align="center"><em>Something big is landing on the board.</em></p>
 
-<p align="center"><em>Something big is landing on the board.</em> · <a href="docs/demo/triegma-bot-promo.mp4">Open promo</a></p>
+[![TriegmaBot promo — click to play](docs/demo/triegma-bot-promo-poster.png)](docs/demo/triegma-bot-promo.mp4)
 
-Live artboards (optional): `npm run dev` → [Product Flow](http://localhost:5173/design/Triegma-v1-Product-Flow.html) · [frame stills](docs/demo/frames/)
+**[▶ Play TriegmaBot promo](docs/demo/triegma-bot-promo.mp4)** · brand / mood clip for the co-pilot USP
 
 ---
 

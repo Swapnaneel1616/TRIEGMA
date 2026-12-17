@@ -1,11 +1,12 @@
 # Demo media
 
-| File | Purpose | Status |
-|------|---------|--------|
-| `frames/01`–`06` | Step gallery for root README (entry → inner arch → bot) | Present |
-| `triegma-bot-promo.mp4` | README closer — TriegmaBot “incoming” promo | Present |
-| `frames/07`–`08` | Design artboards (optional / internal) | Present |
+| Path | Purpose |
+|------|---------|
+| `clips/flow-01` … `flow-06` | Short live-UI clips (3s each) for README step gallery |
+| `frames/01` … `06` | Poster stills (same captures) |
+| `triegma-bot-promo.mp4` | TriegmaBot “incoming” closer |
+| `triegma-bot-promo-poster.png` | GitHub click-to-play poster for the promo |
 
-Root README shows **separate stills** in order, then the promo video — not a single GIF.
+GitHub strips `<video>` tags — README uses **poster image → link to `.mp4`**.
 
-See [`frames/README.md`](frames/README.md). Put raw recordings in `raw/` (gitignored).
+Optional artboards: `frames/07`–`08`. Raw takes → `raw/` (gitignored).
