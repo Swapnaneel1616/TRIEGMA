@@ -13,7 +13,7 @@ class UsageRecord(TypedDict , total = False):
 
 class AgentState(TypedDict, total = False):
     """
-    Blackboard passed intake -> advisor -> explainer.
+    Blackboard passed intake -> (librarian) ->advisor|critic -> explainer.
 
     total = false: fields can be missing until a node is filling them 
     """
@@ -30,6 +30,9 @@ class AgentState(TypedDict, total = False):
 
     #adviosr output(Recommendation or advice)
     advice: str
+
+    #Critic output(findings / risks)
+    critique: str
 
     #expaliner output(Short user facing answers for the query)
     reply: str
