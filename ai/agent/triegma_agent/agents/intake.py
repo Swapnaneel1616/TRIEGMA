@@ -1,10 +1,11 @@
-"""Intake node: classify intent + write a short brief (V1.2)."""
+"""Intake node: classify intent + write a short brief (V1.3)."""
 
 from __future__ import annotations
 
 from triegma_agent.adapters.llm import chat
 from triegma_agent.foundation.state import AgentState
 from triegma_agent.prompts import load_prompt
+from triegma_agent.protocols.intents import normalize_intent, normalize_mode
 
 _SYSTEM = load_prompt("intake")
 
@@ -39,6 +40,14 @@ def intake_node(state: AgentState) -> dict:
         elif line.upper().startswith("BRIEF:"):
             brief = line.split(":", 1)[1].strip() or brief
 
+    # Clean LLM label to the allowed set (advise/critique/evolve/repair/clarify/other)
+    intent = normalize_intent(intent)
+
+    # If CLI passed --mode, that wins over Intake's guess
+    mode = normalize_mode(state.get("mode"))
+    if mode:
+        intent = mode
+
     usage = list(state.get("usage") or [])
     usage.append(record)
 
@@ -47,8 +56,3 @@ def intake_node(state: AgentState) -> dict:
         "brief": brief,
         "usage": usage,
     }
-
-#First agent user message -> intent + brief via Luna (Front door of the graph)
-#Only answers what kind of ask is this and whats the one sentence goal so later notes dont re-interpret from scratch
-#For V2  Intake -> Librarian
-
