@@ -6,6 +6,7 @@ models:
 routes:
   intake: luna
   advisor: sol
+  critic: sol
   explainer: luna
 
 
