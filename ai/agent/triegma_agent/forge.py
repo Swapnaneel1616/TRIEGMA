@@ -1,4 +1,4 @@
-"""CLI entry: python -m triegma_agent.forge "your question" [--graph board.json]."""
+"""CLI entry: python -m triegma_agent.forge "question" [--graph board.json] [--mode critique]."""
 
 from __future__ import annotations
 
@@ -22,13 +22,20 @@ def _load_graph(path_str: str | None) -> dict[str, Any] | None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Triegma Architect (V1.2 grounded advise)")
+    parser = argparse.ArgumentParser(description="Triegma Architect (V1.3 flows A/B/D)")
     parser.add_argument("message", nargs="+", help="User question")
     parser.add_argument(
         "--graph",
         dest="graph_path",
         default=None,
         help="Path to ArchitectureGraph JSON",
+    )
+    parser.add_argument(
+        "--mode",
+        dest="mode",
+        default=None,
+        choices=["advise", "critique", "evolve", "repair"],
+        help="Override Intake intent for routing (e.g. force Critic with critique)",
     )
     args = parser.parse_args()
 
@@ -45,6 +52,8 @@ def main() -> None:
     }
     if graph is not None:
         initial_state["graph"] = graph
+    if args.mode:
+        initial_state["mode"] = args.mode
 
     app = build_graph()
     result = app.invoke(initial_state)
@@ -52,19 +61,23 @@ def main() -> None:
     print("\n=== Reply ===\n")
     print(result.get("reply") or "(no reply)")
     print("\n=== Meta ===")
-    print(f"run_id:  {run_id}")
-    print(f"intent:  {result.get('intent')}")
-    print(f"brief:   {result.get('brief')}")
+    print(f"run_id:     {run_id}")
+    print(f"mode:       {result.get('mode') or args.mode or '(from intake)'}")
+    print(f"intent:     {result.get('intent')}")
+    print(f"brief:      {result.get('brief')}")
+    print(f"has_digest: {bool(result.get('digest'))}")
     digest = result.get("digest") or {}
     stats = digest.get("stats") or {}
     print(
-        f"graph:   {stats.get('nodeCount', 0)} nodes, "
+        f"graph:      {stats.get('nodeCount', 0)} nodes, "
         f"{stats.get('edgeCount', 0)} edges, "
         f"warnings={len(digest.get('warnings') or [])}"
     )
     usage = result.get("usage") or []
+    nodes = [u.get("node") for u in usage]
     total = sum(float(u.get("est_usd") or 0) for u in usage)
-    print(f"calls:   {len(usage)}  est_usd: ${total:.6f}")
+    print(f"llm_nodes:  {nodes}")
+    print(f"calls:      {len(usage)}  est_usd: ${total:.6f}")
 
 
 if __name__ == "__main__":
