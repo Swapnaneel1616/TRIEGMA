@@ -26,7 +26,7 @@ class PatchEdge(BaseModel):
 
 class AddNode(BaseModel):
     op: Literal["add_node"]
-    nodeId: str
+    node: PatchNode
 
 class RemoveNode(BaseModel):
     op: Literal["remove_node"]
@@ -70,5 +70,5 @@ class ArchitectProposal(BaseModel):
     rationale: list[str] = Field(default_factory=list)
     tradeoffs: list[Tradeoff] = Field(default_factory=list)
     patches: list[GraphPatch] = Field(default_factory=list)
-    riskCalledOut: list[str] = Field(default_factory=list)
+    risksCalledOut: list[str] = Field(default_factory=list)
     alignmentToBrief: list[str] = Field(default_factory=list)
