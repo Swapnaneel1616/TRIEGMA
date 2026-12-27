@@ -3,6 +3,8 @@ This is the safety check before the user is even asked to Accept
 
 Like -> If we applied the changes to the exact board would the board still make sense? 
 
+Architect writes a proposal 
+
 """
 
 from __future__ import annotations
