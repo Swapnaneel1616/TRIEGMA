@@ -34,6 +34,11 @@ class AgentState(TypedDict, total = False):
     #Critic output(findings / risks)
     critique: str
 
+    # Architect outputs (V1.4) — proposals only; never auto-applied
+    proposal: dict[str, Any]
+    proposal_ok: bool
+    proposal_preview: dict[str, Any]
+
     #expaliner output(Short user facing answers for the query)
     reply: str
 
