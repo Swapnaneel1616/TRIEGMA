@@ -8,6 +8,7 @@ routes:
   advisor: sol
   critic: sol
   explainer: luna
+  architect: sol
 
 
 pricing_per_mtok:
