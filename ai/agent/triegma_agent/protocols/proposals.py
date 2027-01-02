@@ -12,7 +12,7 @@ class Position(BaseModel):
 
 class PatchNode(BaseModel):
     id: str
-    type: str = "archNode"
+    type: Literal["service"] = "service"
     position: Position
     data: dict[str, Any]
 
@@ -21,7 +21,8 @@ class PatchEdge(BaseModel):
     id: str
     source: str
     target: str
-    data: dict[str , Any] = Field(default_factory=dict)
+    label: str | None = None
+    data: dict[str, Any] = Field(default_factory=dict)
 
 
 class AddNode(BaseModel):
