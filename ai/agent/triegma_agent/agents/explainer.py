@@ -18,9 +18,16 @@ def _proposal_section(state: AgentState) -> str:
 
     proposal = state.get("proposal")
     if state.get("proposal_ok") and proposal:
+        # Only the actual edits, so the reply cannot claim changes that are not in the patches
+        digest = state.get("digest") or {}
+        edits = {
+            "existing_nodes": {n["id"]: n["label"] for n in digest.get("nodes") or []},
+            "existing_edges": digest.get("edges") or [],
+            "patches": proposal.get("patches") or [],
+        }
         return (
             "Proposal status: VALID (preview only, not applied)\n"
-            f"Proposal:\n{json.dumps(proposal, indent=2)}"
+            f"Proposal:\n{json.dumps(edits, indent=2)}"
         )
 
     errors = "\n".join(f"- {e}" for e in (state.get("errors") or []))

@@ -79,7 +79,7 @@ def architect_node(state: AgentState) -> dict:
         errors.extend(rails.get("errors") or [])
 
     return {
-        "proposal": proposal.model_dump(),
+        "proposal": proposal.model_dump(exclude_none=True),
         "proposal_ok": ok,
         "proposal_preview": validation.get("graph"),
         "usage": usage,

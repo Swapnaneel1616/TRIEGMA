@@ -49,7 +49,7 @@ def validate_patches(graph: dict[str, Any] | None, proposal: ArchitectProposal) 
             if nid in _node_ids(working):
                 errors.append(f"{prefix}: node id '{nid}' already exists")
                 continue
-            working["nodes"].append(patch.node.model_dump())
+            working["nodes"].append(patch.node.model_dump(exclude_none=True))
 
         elif isinstance(patch, RemoveNode):
             nid = patch.nodeId
@@ -86,7 +86,7 @@ def validate_patches(graph: dict[str, Any] | None, proposal: ArchitectProposal) 
             if src not in ids or tgt not in ids:
                 errors.append(f"{prefix}: source/target missing ({src} -> {tgt})")
                 continue
-            working["edges"].append(patch.edge.model_dump())
+            working["edges"].append(patch.edge.model_dump(exclude_none=True))
 
         elif isinstance(patch, RemoveEdge):
             eid = patch.edgeId

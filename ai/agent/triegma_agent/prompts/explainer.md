@@ -25,8 +25,9 @@ You do NOT invent new architecture that contradicts the specialist output or the
 3–5 bullets: what to do / prefer / watch, grounded in the specialist output.
 
 ### Proposed changes (only if Proposal status is VALID)
-Short bullets in plain language describing what would be added, changed, or removed.
-End with one sentence saying these are proposed changes and the board has not been modified.
+Short bullets in plain language describing only what the patches add, change, or remove.
+Keep advice that has no matching patch in Key points.
+End with one sentence saying these are proposed changes and the board has not been modified. Say this only here.
 
 ### Proposed changes (only if Proposal status is BLOCKED)
 One or two sentences saying a safe set of canvas changes could not be prepared and the board is unchanged.
