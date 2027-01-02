@@ -185,7 +185,7 @@ def format_digest_text(digest: dict[str, Any]) -> str:
         s_lbl = id_to_label.get(e["source"], e["source"])
         t_lbl = id_to_label.get(e["target"], e["target"])
         lines.append(
-            f"- {s_lbl} ({e['source']}) --[{e['kind']}]--> {t_lbl} ({e['target']})"
+            f"- [{e['id']}] {s_lbl} ({e['source']}) --[{e['kind']}]--> {t_lbl} ({e['target']})"
         )
     warnings = digest.get("warnings") or []
     if warnings:

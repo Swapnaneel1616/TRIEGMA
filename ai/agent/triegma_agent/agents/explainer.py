@@ -1,6 +1,8 @@
-"""Explainer node: turn advice/critique into a short user-facing reply."""
+"""Explainer node: turn advice/critique/proposal into a short user-facing reply."""
 
 from __future__ import annotations
+
+import json
 
 from triegma_agent.adapters.llm import chat
 from triegma_agent.foundation.state import AgentState
@@ -9,8 +11,27 @@ from triegma_agent.prompts import load_prompt
 _SYSTEM = load_prompt("explainer")
 
 
+def _proposal_section(state: AgentState) -> str:
+    """Describe the proposal for Explainer. Only valid proposals are passed on."""
+    if "proposal_ok" not in state:
+        return "Proposal: none (no canvas changes were requested)"
+
+    proposal = state.get("proposal")
+    if state.get("proposal_ok") and proposal:
+        return (
+            "Proposal status: VALID (preview only, not applied)\n"
+            f"Proposal:\n{json.dumps(proposal, indent=2)}"
+        )
+
+    errors = "\n".join(f"- {e}" for e in (state.get("errors") or []))
+    return (
+        "Proposal status: BLOCKED (nothing was applied)\n"
+        f"Reasons:\n{errors or '- unknown'}"
+    )
+
+
 def explainer_node(state: AgentState) -> dict:
-    """LangGraph node: specialist output -> reply."""
+    """LangGraph node: specialist output (+ optional proposal) -> reply."""
     advice = (state.get("advice") or "").strip()
     critique = (state.get("critique") or "").strip()
     brief = (state.get("brief") or "").strip()
@@ -22,7 +43,8 @@ def explainer_node(state: AgentState) -> dict:
     user = (
         f"Brief: {brief}\n\n"
         f"Original message: {message}\n\n"
-        f"Specialist output:\n{body}"
+        f"Specialist output:\n{body}\n\n"
+        f"{_proposal_section(state)}"
     )
 
     text, record = chat(
