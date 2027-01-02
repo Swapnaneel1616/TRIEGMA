@@ -1,4 +1,4 @@
-"""CLI entry: python -m triegma_agent.forge "question" [--graph board.json] [--mode critique]."""
+"""CLI entry: python -m triegma_agent.forge "question" [--graph board.json] [--mode repair]."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def _load_graph(path_str: str | None) -> dict[str, Any] | None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Triegma Architect (V1.3 flows A/B/D)")
+    parser = argparse.ArgumentParser(description="Triegma Architect (V1.4 proposals)")
     parser.add_argument("message", nargs="+", help="User question")
     parser.add_argument(
         "--graph",
@@ -78,6 +78,28 @@ def main() -> None:
     total = sum(float(u.get("est_usd") or 0) for u in usage)
     print(f"llm_nodes:  {nodes}")
     print(f"calls:      {len(usage)}  est_usd: ${total:.6f}")
+
+    if "proposal_ok" in result:
+        proposal = result.get("proposal") or {}
+        patches = proposal.get("patches") or []
+        print("\n=== Proposal ===")
+        print(f"proposal_ok: {result.get('proposal_ok')}")
+        print(f"summary:     {proposal.get('summary') or '(none)'}")
+        print(f"patches:     {len(patches)}")
+        for i, patch in enumerate(patches):
+            print(f"  [{i}] {json.dumps(patch)}")
+        preview = result.get("proposal_preview") or {}
+        if result.get("proposal_ok"):
+            print(
+                f"preview:     {len(preview.get('nodes') or [])} nodes, "
+                f"{len(preview.get('edges') or [])} edges"
+            )
+
+    errors = result.get("errors") or []
+    if errors:
+        print("\n=== Errors ===")
+        for err in errors:
+            print(f"- {err}")
 
 
 if __name__ == "__main__":
